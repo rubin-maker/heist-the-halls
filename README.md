@@ -24,7 +24,7 @@ To play from a file instead, download `index.html` and double-click it. The game
 1. Edit the files in `src/`. Prices, upgrades and jokes are in `src/01_data.js`.
 2. Run `python3 build.py` to rebuild `index.html`.
 
-`sim_test.js` has helpers for the browser console that play the game automatically, for checking its length and balance.
+`tests/sim_test.js` has helpers for the browser console that play the game automatically, for checking its length and balance.
 
 ## Desktop apps
 

@@ -57,7 +57,7 @@ function tick(raw_){
 }
 let GT_=0;
 function boot(){
-  try{renderer=new T.WebGLRenderer({canvas:$id('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){$id('load').textContent='This game needs WebGL, which this browser has turned off.';return}
+  try{renderer=new T.WebGLRenderer({canvas:$id('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){$id('load').innerHTML=DESK?'<div class="nogl"><p>This computer could not start 3D graphics.</p><p>Update your graphics driver, then open the game again.</p><button class="btn">Quit</button></div>':'This game needs WebGL, which this browser has turned off.';if(DESK)$id('load').querySelector('button').onclick=()=>DESK.quit();return}
   renderer.shadowMap.type=T.PCFSoftShadowMap;camera=new T.PerspectiveCamera(27,1,1,700);
   document.body.classList.toggle('touch',TOUCH);load();derive();initMats();buildScene();initUI();bindInput();populate();setQuality();syncDev();showTitle();
   $id('skip').onclick=()=>{if(BS.ph==='intro'){BS.t=11.7;BS.sl.visible=true;W.hq.cannon.position.y=3.2;W.hq.shell.forEach((s,i)=>{s.rotation.z=i?1.5:-1.5;s.position.set(i?-3.2:3.2,1,0)})}else if(BS.ph!=='fight')endBoss()};

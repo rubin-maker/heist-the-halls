@@ -105,3 +105,4 @@ body.touch #bYoink{display:grid}body.touch kbd{display:none}body.touch #tut{bott
 body.santa #tut{display:none!important}
 @media(max-width:699px){#star{bottom:186px;padding:7px 12px}#star .ic{width:38px;height:38px}#star b{font-size:16px}body.santa #abil,body.santa #toasts{opacity:0;pointer-events:none}}
 @media(max-height:560px) and (min-width:700px){#star{bottom:84px}}
+.nogl{text-align:center;padding:20px}.nogl p{margin:0 0 14px}.nogl .btn{margin-top:10px}
