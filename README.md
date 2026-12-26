@@ -4,7 +4,9 @@ A 3D Christmas heist game that runs in the browser. Steal presents, sell them on
 
 ## Play
 
-Download `index.html` and double-click it. Everything is in that one file. It saves your progress in your browser.
+**[Click here to play](https://rubin-maker.github.io/heist-the-halls/)** on a computer or phone.
+
+To play from a file instead, download `index.html` and double-click it. The game saves your progress in your browser.
 
 ## Controls
 
