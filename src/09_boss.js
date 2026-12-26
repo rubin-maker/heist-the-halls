@@ -1,4 +1,4 @@
-// ---------- The Iron Dome of Christmas: boss fight and ending ----------
+// ---------- The Snow Dome of Christmas: boss fight and ending ----------
 const BS={};
 const camGo=(p,l,k=1)=>{BS.cp.lerp(_v.set(...p),k);BS.cl.lerp(_v2.set(...l),k)};
 // hide clutter between the camera and the sky while the cinematic plays

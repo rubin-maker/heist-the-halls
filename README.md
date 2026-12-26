@@ -1,6 +1,6 @@
 # Heist the Halls
 
-A 3D Christmas heist game that runs in the browser. Steal presents, sell them on a pretend eBay, buy upgrades, and save $2 million to knock Santa's sleigh out of the sky with a giant snowball.
+A 3D Christmas heist game that runs in the browser. Steal presents, sell them on a pretend marketplace, buy upgrades, and save $2 million to knock Santa's sleigh out of the sky with a giant snowball.
 
 ## Play
 
@@ -26,6 +26,10 @@ To play from a file instead, download `index.html` and double-click it. The game
 
 `sim_test.js` has helpers for the browser console that play the game automatically, for checking its length and balance.
 
+## Desktop apps
+
+`desktop/` holds the Mac and Windows version, built with [Electron](https://www.electronjs.org) (MIT license). `build_desktop.py` makes both apps into `Steam Builds/`. The steps are at the top of that file.
+
 ## Credits
 
-Built with [Three.js](https://threejs.org) (MIT license), included in `vendor/`. All models, sounds and effects are made in code. This is a parody and is not connected to eBay.
+Built with [Three.js](https://threejs.org) (MIT license), included in `vendor/`. All models, sounds and effects are made in code. Fonts are Lilita One and Nunito (SIL Open Font License), included in `vendor/fonts/`. This is a parody. Every shop and brand in it is made up.

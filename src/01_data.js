@@ -5,7 +5,7 @@ const TYPES = [
   { id:'socks',   name:'Socks',               v:1,   rar:0, s:.62 },
   { id:'sweater', name:'Ugly Christmas Sweater', v:2, rar:0, s:.78 },
   { id:'toy',     name:'Toys',                v:3,   rar:0, s:.85 },
-  { id:'lego',    name:'Lego Set',            v:5,   rar:1, s:.95 },
+  { id:'brick',   name:'Brick Castle Set',           v:5,   rar:1, s:.95 },
   { id:'console', name:'Game Console',        v:9,   rar:1, s:1.05 },
   { id:'phone',   name:'Smartphone',          v:12,  rar:1, s:.6 },
   { id:'laptop',  name:'Laptop',              v:17,  rar:2, s:.95 },
@@ -21,9 +21,9 @@ const RARITY = [
   { name:'Epic',      c:'#9b3fc4' },
   { name:'Legendary', c:'#e08a00' },
 ];
-const RELICS = ['First-edition fruitcake (1847)','Santa\u2019s original beard','Unopened Beanie Moose','Rudolph\u2019s baby tooth',
+const RELICS = ['First-edition fruitcake (1847)','Santa\u2019s original beard','Unopened bean-bag moose','A reindeer\u2019s baby tooth',
   'Signed photo of a snowman','The other partridge','Tinsel from the moon landing','Gold, frankincense AND myrrh combo pack',
-  'A tasteful Christmas sweater','The last AA batteries on Earth','Elf union card #0001','Frosty\u2019s backup hat'];
+  'A tasteful Christmas sweater','The last AA batteries on Earth','Elf union card #0001','A snowman\u2019s backup hat'];
 const JACKPOTS = ['A pony. Someone wrapped a pony.','Deed to a small ski resort','A solid gold nutcracker','An entire second Christmas',
   'Grandpa\u2019s crypto password','A cashmere tank cover'];
 
@@ -47,7 +47,7 @@ for (const z of ZONES) {
 const BRANCHES = [
   { id:'theft', name:'Manual theft', c:'#e5383b' },
   { id:'auto',  name:'Automation',   c:'#1f8a5b' },
-  { id:'ebay',  name:'eBay & resale', c:'#2f6fd0' },
+  { id:'sell',  name:'SwipeSleigh & resale', c:'#2f6fd0' },
   { id:'power', name:'Special abilities', c:'#9b3fc4' },
   { id:'ops',   name:'Operations',   c:'#c9670a' },
 ];
@@ -81,16 +81,16 @@ const UPS = [
   { id:'tower', b:'auto', n:'Neighborhood Vacuum Towers', i:'tower', c:90000, g:1.75, max:5, at:[4,1], req:{drone:3,belt:1}, d:'A giant vacuum tower drains a whole neighborhood.', f:'Pets are asked to stay indoors.' },
   { id:'mother', b:'auto', n:'Fully Automated Christmas Extraction', i:'ufo', c:400000, g:1, max:1, at:[5,1], req:{tower:2}, d:'An extraction airship boosts all automation by 60%.', f:'Christmas is now a subscription service.' },
 
-  // ---- ebay
-  { id:'fast', b:'ebay', n:'Faster Listings', i:'bolt', c:26, g:2.9, max:6, at:[0,1], d:'List and sell presents 60% faster.', f:'Copy. Paste. Profit.' },
-  { id:'photo', b:'ebay', n:'Better Photography', i:'camera', c:70, g:4.4, max:5, at:[1,0], req:{fast:1}, d:'+15% resale price.', f:'Now with a second lamp.' },
-  { id:'app', b:'ebay', n:'Sell-From-Anywhere App', i:'phone', c:750, g:1, max:1, at:[1,2], req:{fast:2}, d:'Your sack slowly sells itself while you steal.', f:'You have 1,204 unread messages.' },
-  { id:'prem', b:'ebay', n:'Premium Seller Account', i:'badge', c:2000, g:1, max:1, at:[2,0], req:{photo:2}, d:'+30% resale price and a very official badge.', f:'Top rated. Wanted in nine states.' },
-  { id:'auction', b:'ebay', n:'Automated Auctions', i:'gavel', c:6500, g:5, max:3, at:[2,1], req:{fast:2,photo:1}, d:'More items spark bidding for 5x their price.', f:'SOLD to grandma_sniper_52.' },
-  { id:'bulk', b:'ebay', n:'Bulk Shipping', i:'truck', c:9000, g:4.5, max:4, at:[2,2], req:{fast:3}, d:'List and sell 2.2x faster.', f:'The post office knows you by name.' },
-  { id:'scarce', b:'ebay', n:'Artificial Scarcity', i:'sign', c:26000, g:3.6, max:3, at:[3,1], req:{auction:1}, d:'+20% resale price. \u201cONLY 1 LEFT!\u201d', f:'There are 40,000 left.' },
-  { id:'collect', b:'ebay', n:'Collector Pricing', i:'gem', c:45000, g:4, max:2, at:[3,0], req:{prem:1}, d:'Rare, epic and legendary finds sell for 50% more.', f:'\u201cVintage.\u201d (Tuesday.)' },
-  { id:'gouge', b:'ebay', n:'Holiday Price Gouging', i:'tag', c:130000, g:2.8, max:3, at:[4,1], req:{scarce:1,collect:1}, d:'+22% resale price.', f:'It is what the market will bear. And the bear is crying.' },
+  // ---- resale
+  { id:'fast', b:'sell', n:'Faster Listings', i:'bolt', c:26, g:2.9, max:6, at:[0,1], d:'List and sell presents 60% faster.', f:'Copy. Paste. Profit.' },
+  { id:'photo', b:'sell', n:'Better Photography', i:'camera', c:70, g:4.4, max:5, at:[1,0], req:{fast:1}, d:'+15% resale price.', f:'Now with a second lamp.' },
+  { id:'app', b:'sell', n:'Sell-From-Anywhere App', i:'phone', c:750, g:1, max:1, at:[1,2], req:{fast:2}, d:'Your sack slowly sells itself while you steal.', f:'You have 1,204 unread messages.' },
+  { id:'prem', b:'sell', n:'Premium Seller Account', i:'badge', c:2000, g:1, max:1, at:[2,0], req:{photo:2}, d:'+30% resale price and a very official badge.', f:'Top rated. Wanted in nine states.' },
+  { id:'auction', b:'sell', n:'Automated Auctions', i:'gavel', c:6500, g:5, max:3, at:[2,1], req:{fast:2,photo:1}, d:'More items spark bidding for 5x their price.', f:'SOLD to grandma_sniper_52.' },
+  { id:'bulk', b:'sell', n:'Bulk Shipping', i:'truck', c:9000, g:4.5, max:4, at:[2,2], req:{fast:3}, d:'List and sell 2.2x faster.', f:'The post office knows you by name.' },
+  { id:'scarce', b:'sell', n:'Artificial Scarcity', i:'sign', c:26000, g:3.6, max:3, at:[3,1], req:{auction:1}, d:'+20% resale price. \u201cONLY 1 LEFT!\u201d', f:'There are 40,000 left.' },
+  { id:'collect', b:'sell', n:'Collector Pricing', i:'gem', c:45000, g:4, max:2, at:[3,0], req:{prem:1}, d:'Rare, epic and legendary finds sell for 50% more.', f:'\u201cVintage.\u201d (Tuesday.)' },
+  { id:'gouge', b:'sell', n:'Holiday Price Gouging', i:'tag', c:130000, g:2.8, max:3, at:[4,1], req:{scarce:1,collect:1}, d:'+22% resale price.', f:'It is what the market will bear. And the bear is crying.' },
 
   // ---- abilities
   { id:'a_speed', b:'power', n:'Super Speed', i:'speed', c:130, g:1, max:1, at:[0,0], d:'Ability: run and grab at double speed for 10s.', f:'Fueled by gingerbread.' },
@@ -157,11 +157,11 @@ const PERMS = [
 ];
 
 const LINES = {
-  grab: ['Hey! That\u2019s Timmy\u2019s!','Is that MY Lego set?','Honey? HONEY?','I had the receipt!','Not the air fryer!','Those are just decorative!','I\u2019m telling Santa!','Take the fruitcake. Please.'],
+  grab: ['Hey! That\u2019s Timmy\u2019s!','Is that MY brick castle?','Honey? HONEY?','I had the receipt!','Not the air fryer!','Those are just decorative!','I\u2019m telling Santa!','Take the fruitcake. Please.'],
   house:['WHERE is the piano?!','The cat was in that box!','We JUST wrapped those!','They took the stockings too!','At least they left the socks. Oh.'],
   idle: ['Lovely night for it.','Is that a tank?','HOA will hear about this.','Merry Chr\u2014 wait.','Why are there so many vans?','I love this neighborhood.','Did that drone just wave?'],
   freeze:['\u2026','(frozen)'],
-  kids: ['WAAAAAH!','MOMMYYYY!','You\u2019re not Santa!','I was GOOD this year!','It had my NAME on it!','He took the LEGO!','That was from GRANDMA!','WAAAH! WAAAAAH!','I\u2019m telling the INTERNET!','My therapist will hear about this!','Not the PUPPY one!','I ate all my BROCCOLI!'],
+  kids: ['WAAAAAH!','MOMMYYYY!','You\u2019re not Santa!','I was GOOD this year!','It had my NAME on it!','He took my BRICK CASTLE!','That was from GRANDMA!','WAAAH! WAAAAAH!','I\u2019m telling the INTERNET!','My therapist will hear about this!','Not the PUPPY one!','I ate all my BROCCOLI!'],
   santa:['Ho ho OW!','Is that a STAR?','You\u2019re not even on my route!','Wrong holiday!','My good coat!','I respect your traditions! OW!','Seven?! How many ARE there?','EIGHT! It\u2019s always EIGHT!'],
   party:['WOOOO!','This is my song!','Conga line!'],
 };

@@ -158,12 +158,12 @@ const block=(x,z,ax,az)=>{const b={x,z,ax,az};W.blocks.push(b);return b};
 function buildHQ(){
   const hq=W.hq,G=hq.g=new T.Group();scene.add(G);
   const b=mb();b.cyl(DEPOT.x,.0,DEPOT.z,DEPOT.r,.08,'#e5383b',28).cyl(DEPOT.x,.0,DEPOT.z,DEPOT.r-.45,.11,'#fff6e6',28).cyl(DEPOT.x,.0,DEPOT.z,DEPOT.r-1.4,.13,'#1f8a5b',28).cyl(DEPOT.x,.0,DEPOT.z,DEPOT.r-1.8,.15,'#fff6e6',28);
-  // the eBay listing station: hopper, laptop desk, sign
+  // the SwipeSleigh listing station: hopper, laptop desk, sign
   b.box(HOP.x,0,HOP.z,3.4,2,2.6,'#b98a5a').box(HOP.x,.3,HOP.z+1.31,3.2,.35,.06,'#e9d3a8').box(HOP.x,1.2,HOP.z+1.31,3.2,.35,.06,'#e9d3a8').add(raw('hop',()=>{const g=new T.CylinderGeometry(1,.55,1,4,1,true);g.rotateY(Math.PI/4);return g}),'#5b6b90',HOP.x,2.6,HOP.z,2.1,1.3,1.7);
   b.box(HOP.x+3.4,0,HOP.z+.3,2.2,1.1,1.2,'#8a5a3c').box(HOP.x+3.4,1.1,HOP.z+.3,.95,.06,.65,'#3b3350').box(HOP.x+3.4,1.15,HOP.z+.0,.95,.62,.06,'#3b3350',0,-.2).cyl(HOP.x+4.2,1.1,HOP.z+.5,.12,.28,'#fff',8);
   G.add(b.mesh());W.blocks.push({x:HOP.x+1,z:HOP.z,ax:2.9,az:1.2});
   const scr=mb();scr.box(HOP.x+3.4,1.19,HOP.z+.05,.85,.5,.05,'#9fe8ff',0,-.2);G.add(scr.mesh(MAT.glow,false));
-  const sg=new T.Group(),sp=mb();sp.box(-1.9,0,-.1,.18,3.9,.18,'#6d4630').box(1.9,0,-.1,.18,3.9,.18,'#6d4630').box(0,3.7,-.12,4.5,1.7,.14,'#6d4630').box(0,5.38,-.12,4.7,.2,.4,SNOW);const t=textSign([{t:'SELL ON eBAY',s:88,c:'#c81d2c'},{t:'100% legit',s:50}],{sw:4.2,w:512,h:190});t.position.y=4.55;sg.add(sp.mesh(),t);sg.position.set(HOP.x,0,HOP.z-1.6);G.add(sg);
+  const sg=new T.Group(),sp=mb();sp.box(-1.9,0,-.1,.18,3.9,.18,'#6d4630').box(1.9,0,-.1,.18,3.9,.18,'#6d4630').box(0,3.7,-.12,4.5,1.7,.14,'#6d4630').box(0,5.38,-.12,4.7,.2,.4,SNOW);const t=textSign([{t:'SwipeSleigh',s:92,c:'#c81d2c'},{t:'SELL HERE. 100% LEGIT.',s:40}],{sw:4.2,w:512,h:190});t.position.y=4.55;sg.add(sp.mesh(),t);sg.position.set(HOP.x,0,HOP.z-1.6);G.add(sg);
   G.add(decals([[DEPOT.x,DEPOT.z,7.5,'#ff8a2a',.7],[HOP.x,HOP.z,6,'#ff8a2a',.5]]));
   G.add(glowPoints([[HOP.x-2,5.6,HOP.z-1.5,'#ff3b3b',1.3],[HOP.x,5.7,HOP.z-1.5,'#39e07a',1.3],[HOP.x+2,5.7,HOP.z-1.5,'#ffd23f',1.3]],1));
   hq.hop=glowSprite('#ffd27a',5,.0);hq.hop.position.set(HOP.x,3.4,HOP.z);G.add(hq.hop);
@@ -194,7 +194,7 @@ function buildHQ(){
   add(g=>{const b=mb();for(let i=0;i<3;i++){const x=4.5+i*0,z=-20+i*0;}for(const [x,z]of[[3.4,-20],[6.2,-20.5],[5,-17.4]]){b.cyl(x,0,z,1.05,.7,'#4a4e6d',10,.95).cyl(x,.7,z,.72,4.6,'#f4f7ff',12).cone(x,5.3,z,.72,1.6,'#e5383b',12).cyl(x,2,z,.75,.4,'#e5383b',12);for(const a of[0,1,2])b.box(x+Math.cos(a*2.1)*.9,.7,z+Math.sin(a*2.1)*.9,.1,1.3,.8,'#e5383b',-a*2.1+Math.PI/2)}
     b.cyl(-19.5,0,1.5,1.6,.9,'#d8d2ea',8);g.add(b.mesh());
     const st=biped({shirt:'#ffc53d',pants:'#e0a020',skin:'#ffd76a',boot:'#d99a1a',hat:'helmet',hatc:'#e0a020',nose:'#ffc53d',stache:'#d99a1a',glove:'#ffd76a',big:1,s:2.1,lite:1});st.position.set(-19.5,.9,1.5);st.rotation.y=.8;st.traverse(o=>{if(o.isMesh)o.material=MAT.shiny});g.add(st);const gl=glowSprite('#ffc53d',8,.35);gl.position.set(-19.5,4,1.5);g.add(gl)},[[-19.5,1.5,1.7,1.7],[4.8,-19.3,2.7,2.4]]);
-  // the Iron Dome pad: always there, grows with cash
+  // the Snow Dome pad: always there, grows with cash
   const p=mb();p.cyl(PAD.x,.0,PAD.z,6.6,.14,'#59628f',26).cyl(PAD.x,.0,PAD.z,5.9,.2,'#7b86b5',26);for(let i=0;i<14;i++){const a=i*TAU/14;p.box(PAD.x+Math.cos(a)*6.2,.12,PAD.z+Math.sin(a)*6.2,.9,.08,.45,i%2?'#ffc53d':'#1b1426',-a+.5)}G.add(p.mesh());
   hq.dome=[];hq.domeG=new T.Group();hq.domeG.position.set(PAD.x,.2,PAD.z);G.add(hq.domeG);
   const parts=[g=>g.cyl(0,0,0,4.6,1.2,'#8c94b8',16,4.2),g=>{for(let i=0;i<8;i++){const a=i*TAU/8;g.box(Math.cos(a)*4.2,1.2,Math.sin(a)*4.2,.45,2,.45,'#e5383b',-a)}},g=>g.cyl(0,1.2,0,3.6,1.8,'#e9e4f4',16,3.4),g=>{for(let i=0;i<16;i++){const a=i*TAU/16;g.ball(Math.cos(a)*4.35,3.3,Math.sin(a)*4.35,.32,XMAS[i%5],{lo:1})}g.tor(0,3.2,0,4.3,.22,'#ffc53d',Math.PI/2)},g=>g.cyl(-3.4,1.2,-3.4,.2,6,'#6b7390',6).cyl(3.4,1.2,-3.4,.2,6,'#6b7390',6).box(0,7,-3.4,7.4,.3,.4,'#ffc53d')];

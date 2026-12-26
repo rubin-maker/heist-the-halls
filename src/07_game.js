@@ -184,7 +184,7 @@ function updateEvents(dt,t){
 const TUT=[
   { k:'move',  t:'Walk to the presents', d:()=>document.body.classList.contains('touch')?'Drag anywhere to walk. Or tap where you want to go.':'WASD or arrow keys. Or hold the mouse where you want to go.', at:()=>nearestG(), need:()=>PL.moved>4 },
   { k:'grab',  t:'Steal 5 presents', d:()=>'Just get close. Your hands do the rest.', at:()=>nearestG(), n:5 },
-  { k:'sold',  t:'Sell them on eBay', d:()=>'Bring your sack to the red and green circle at HQ.', at:()=>({x:DEPOT.x,y:2,z:DEPOT.z}) },
+  { k:'sold',  t:'Sell them on SwipeSleigh', d:()=>'Bring your sack to the red and green circle at HQ.', at:()=>({x:DEPOT.x,y:2,z:DEPOT.z}) },
   { k:'buy',   t:'Buy your first upgrade', d:()=>document.body.classList.contains('touch')?'Tap Upgrades, then pick Faster Hands.':'Click Faster Hands on the right. It costs $5.', at:()=>S.cash<5?nearestG():null, ui:1 },
   { k:'house', t:'Rob a house', d:()=>'Stand at a door with a gold arrow. When it caves in, run inside and take everything.', at:()=>{let b=null,d=1e9;for(const h of W.houses)if(zoneOpen(h.zi)&&h.cool<=0){const q=(h.door.x-PL.x)**2+(h.door.z-PL.z)**2;if(q<d){d=q;b=h}}return b&&{x:b.door.x,y:2.6,z:b.door.z}} },
   { k:'yoink', t:'Try a Yoink', d:()=>document.body.classList.contains('touch')?'Tap the Yoink button to dive and grab everything nearby.':'Press Space to dive and grab everything nearby.', at:()=>null },
@@ -244,7 +244,7 @@ function bindInput(){
     if(e.code==='KeyU'||e.code==='Tab'){UI.tree?closeTree():openTree();return}
     if(UI.tree)return;
     if(e.code==='Space')yoink();else if(e.code==='KeyF')throwStar();else if(e.code==='KeyP')openPause();else if(e.code==='KeyE')interact();else if(e.code==='KeyM')toggleMute();else if(/^Digit[1-6]$/.test(e.code)){const l=ABILITIES.filter(a=>L(a.up));const a=ABILITIES[+e.code[5]-1];if(a)useAbility(a.id)}
-    else if(e.code==='Backquote'){S.set.dev=!S.set.dev;UI.dirty=true;syncDev()}});
+    else if(e.code==='Backquote'&&!DESK){S.set.dev=!S.set.dev;UI.dirty=true;syncDev()}});
   addEventListener('keyup',e=>{IN.keys[e.code]=0});addEventListener('blur',()=>{IN.keys={};IN.mouse=null;IN.joy=null});
   const T2=new Map();let pinch=0;
   cv.addEventListener('pointerdown',e=>{audioOn();TOUCH=e.pointerType==='touch';document.body.classList.toggle('touch',TOUCH);if(MODE==='boss'){bossPress();return}if(MODE!=='play')return;if(e.pointerType!=='touch'&&santaAt(e.clientX,e.clientY)){throwStar(true);return}try{cv.setPointerCapture(e.pointerId)}catch(_){}

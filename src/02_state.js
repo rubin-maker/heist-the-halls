@@ -22,7 +22,9 @@ const freshRun=()=>({ cash:0, life:0, bag:{n:0,val:0}, exp:{n:0,val:0}, stock:{n
 const freshSave=()=>({ v:1, ...freshRun(), prestige:0, stars:0, perm:{}, tut:0, wins:0, bestTime:0, allStolen:0, allMoney:0, shots:0, hits:0,
   set:{ music:.5, sfx:.7, quality:'auto', shake:true, dev:false }, last:Date.now() });
 
-const store={ get(){try{return localStorage.getItem(SAVE_KEY)}catch(e){return null}}, set(v){try{localStorage.setItem(SAVE_KEY,v);return true}catch(e){return false}}, del(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}} };
+// The desktop app hands us window.desktop (see desktop/preload.js); in a browser it is not there
+const DESK=window.desktop||null;
+const store=DESK?{get:()=>DESK.load(),set:v=>DESK.save(v),del:()=>DESK.erase()}:{ get(){try{return localStorage.getItem(SAVE_KEY)}catch(e){return null}}, set(v){try{localStorage.setItem(SAVE_KEY,v);return true}catch(e){return false}}, del(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}} };
 let noSave=false;
 function save(){ if(noSave||!S)return; S.last=Date.now(); store.set(JSON.stringify(S)); }
 function load(){
@@ -30,11 +32,12 @@ function load(){
   try{ j=JSON.parse(store.get()||'null') }catch(e){}
   if(j&&j.v===1){ S={...f,...j,set:{...f.set,...j.set}}; while(S.types.length<TYPES.length)S.types.push(0); }
   else S=f;
+  if(DESK)S.set.dev=false;
   return !!j;
 }
 const L=id=>S.up[id]||0, P=id=>S.perm[id]||0;
 const goal=()=>GOAL_BASE*(S.prestige?Math.pow(5,Math.min(S.prestige,8)):1);
-const deviceName=()=>'Iron Dome of Christmas'+(S.prestige?' Mk '+['','II','III','IV','V','VI','VII','VIII','IX'][Math.min(S.prestige,8)]:'');
+const deviceName=()=>'Snow Dome of Christmas'+(S.prestige?' Mk '+['','II','III','IV','V','VI','VII','VIII','IX'][Math.min(S.prestige,8)]:'');
 const inflation=()=>Math.pow(1.8,S.prestige);
 const upCost=u=>Math.round(u.c*Math.pow(u.g||1,L(u.id))*inflation());
 const visible=u=>!u.prestige||S.prestige>=u.prestige;
@@ -77,7 +80,7 @@ function derive(){
 // What an upgrade changes, shown as "now > next" on its card
 const STAT={hands:['Pick up',D=>D.grab*D.multi,' per sec'],double:['Grabs',D=>D.grab*D.multi,' per sec'],vac:['Grabs',D=>D.grab*D.multi,' per sec'],shoes:['Run speed',D=>D.speed*1.25,' mph'],rocket:['Run speed',D=>D.speed*1.25,' mph'],bag:['Sack holds',D=>D.cap,''],pocket:['Sack holds',D=>D.cap,''],crow:['Break-in',D=>D.breakT,' sec'],magnet:['Reach',D=>D.reach*3,' ft'],fast:['Sells',D=>D.list,' per sec'],bulk:['Sells',D=>D.list,' per sec']};
 for(const k of['elf','espresso','bot','ml','van','drone','swarm','tower','belt','hole'])STAT[k]=['Crew steals',D=>D.auto,' per sec'];
-function statLine(u){const s=STAT[u.id];if(!s||maxed(u))return'';const a=s[1](D),o=S.up[u.id];S.up[u.id]=(o||0)+1;derive();const b=s[1](D);if(o)S.up[u.id]=o;else delete S.up[u.id];derive();if(a===b)return'';const f=v=>fmt(v,1);return`${s[0]} ${f(a)} \u2192 ${f(b)}${s[2]}`}
+function statLine(u){const s=STAT[u.id];if(!s||maxed(u))return'';const a=s[1](D),o=S.up[u.id];S.up[u.id]=(o||0)+1;derive();const b=s[1](D);if(o)S.up[u.id]=o;else delete S.up[u.id];derive();if(a===b)return'';const f=v=>{const r=Math.round(v);return Math.abs(v-r)<.05?fmt(r):fmt(v,1)};return`${s[0]} ${f(a)} \u2192 ${f(b)}${s[2]}`}
 // Expected cash per second from automation with nobody at the wheel
 const autoIncome=()=>Math.min(D.auto,D.list)*D.zAvg*D.price*(1+D.auction*4);
 const spirit=()=>3+S.prestige+Math.floor(Math.sqrt(S.life/goal()));

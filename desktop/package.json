@@ -1,0 +1,8 @@
+{
+  "name": "heist-the-halls",
+  "productName": "Heist the Halls",
+  "version": "1.0.0",
+  "description": "A 3D Christmas heist game",
+  "main": "main.js",
+  "private": true
+}

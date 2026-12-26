@@ -61,6 +61,7 @@ function boot(){
   renderer.shadowMap.type=T.PCFSoftShadowMap;camera=new T.PerspectiveCamera(27,1,1,700);
   document.body.classList.toggle('touch',TOUCH);load();derive();initMats();buildScene();initUI();bindInput();populate();setQuality();syncDev();showTitle();
   $id('skip').onclick=()=>{if(BS.ph==='intro'){BS.t=11.7;BS.sl.visible=true;W.hq.cannon.position.y=3.2;W.hq.shell.forEach((s,i)=>{s.rotation.z=i?1.5:-1.5;s.position.set(i?-3.2:3.2,1,0)})}else if(BS.ph!=='fight')endBoss()};
+  if(DESK)document.querySelector('#title .rw').insertAdjacentHTML('beforeend','<button class="btn alt" data-do="exit">Quit</button>');
   addEventListener('resize',resize);addEventListener('beforeunload',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();A.ctx&&A.ctx.suspend()}else{A.ctx&&A.ctx.resume();const away=(Date.now()-S.last)/1000;if(away>90&&MODE==='play'){S.offDone=false;offline()}}});
   S.offDone=false;requestAnimationFrame(t=>{last=t;frame(t);$id('load').classList.add('off')});
 }
