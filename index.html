@@ -320,14 +320,14 @@ const PERMS = [
 
 // Who he is and who sent him. Shown the first time you press Play, or from the Intro button.
 const INTRO = [
-  { pic:'badge',  t:'Meet Sergeant Swipe', d:'He looks like a burglar, but he is a soldier on a mission.' },
-  { pic:'flag',   t:'The Grabistan Gift Force', d:'That is his army. Grabistan is a tiny country where nobody ever gets presents.' },
+  { pic:'hand',   t:'Meet Sergeant Swipe', d:'He looks like a burglar, but he is a soldier on a mission.' },
+  { pic:'gift',   t:'The Grabistan Gift Force', d:'That is his army. Grabistan is a tiny country where nobody ever gets presents.' },
   { pic:'scroll', t:'His orders', d:'General Grabb sent him here to do two things: take every present, and stop Santa.' },
 ];
 const LINES = {
   grab: ['Hey! That\u2019s Timmy\u2019s!','Is that MY brick castle?','Honey? HONEY?','I had the receipt!','Not the air fryer!','Those are just decorative!','I\u2019m telling Santa!','Take the fruitcake. Please.'],
   house:['WHERE is the piano?!','The cat was in that box!','We JUST wrapped those!','They took the stockings too!','At least they left the socks. Oh.'],
-  idle: ['Lovely night for it.','Is that a tank?','Whose army is that?','Is that the flag of Grabistan?','HOA will hear about this.','Merry Chr\u2014 wait.','Why are there so many vans?','I love this neighborhood.','Did that drone just wave?'],
+  idle: ['Lovely night for it.','Is that a tank?','Whose army is that?','Is he from Grabistan?','HOA will hear about this.','Merry Chr\u2014 wait.','Why are there so many vans?','I love this neighborhood.','Did that drone just wave?'],
   freeze:['\u2026','(frozen)'],
   kids: ['WAAAAAH!','MOMMYYYY!','You\u2019re not Santa!','I was GOOD this year!','It had my NAME on it!','He took my BRICK CASTLE!','That was from GRANDMA!','WAAAH! WAAAAAH!','I\u2019m telling the INTERNET!','My therapist will hear about this!','Not the PUPPY one!','I ate all my BROCCOLI!'],
   santa:['Ho ho OW!','Is that a SNOWBALL?','Grabistan isn\u2019t even on my route!','Right down my collar!','My good coat!','Nice arm! OW!','Seven?! How many ARE there?','EIGHT! I\u2019m telling Mrs. Claus!'],
@@ -476,23 +476,12 @@ function initMats(){
   MAT.pl=new T.MeshLambertMaterial({vertexColors:true,stencilWrite:true,stencilRef:1,stencilZPass:T.ReplaceStencilOp});
   MAT.ghost=new T.MeshBasicMaterial({color:'#ffc53d',transparent:true,opacity:.55,depthFunc:T.GreaterDepth,depthWrite:false,stencilWrite:true,stencilRef:1,stencilFunc:T.NotEqualStencilFunc,stencilZPass:T.ReplaceStencilOp});
   MAT.gtex=glowTex();
-  const cloth={side:T.DoubleSide,alphaTest:.5,stencilWrite:true,stencilRef:1,stencilZPass:T.ReplaceStencilOp};
-  MAT.badge=new T.MeshBasicMaterial({map:canvasTex(128,128,drawBadge),...cloth});MAT.flag=new T.MeshBasicMaterial({map:canvasTex(384,248,drawFlag),...cloth});
   raw('horn',()=>new T.CylinderGeometry(1,.4,1,14,1,true));raw('half',()=>new T.CylinderGeometry(1,1,1,16,1,false,0,Math.PI));
 }
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 const glowTex=()=>canvasTex(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.5)');r.addColorStop(.6,'rgba(255,255,255,.12)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
-// ---- the Grabistan Gift Force: purple and gold, with a hand grabbing a present
-const ARMY={coat:'#6d3fc0',dark:'#43247f',gold:'#ffc53d'};
-function drawGrab(g,x,y,s){ // about 2 units wide and tall
-  const box=(a,b,w,h,r,c)=>{g.beginPath();g.roundRect(a,b,w,h,r);g.fillStyle=c;g.fill();g.stroke()};
-  g.save();g.translate(x,y);g.scale(s,s);g.strokeStyle='#2b1a2f';g.lineWidth=.1;g.lineJoin='round';
-  box(-.74,-.12,1.48,1.06,.08,'#e5383b');g.fillStyle='#fff8ec';g.fillRect(-.13,-.07,.26,.96);
-  box(-.36,-1,.72,.4,.08,ARMY.gold);box(-.54,-.72,1.08,.66,.2,'#fff8ec');for(let i=0;i<4;i++)box(-.6+i*.3,-.3,.3,.62,.14,'#fff8ec');g.restore();
-}
-function drawBadge(g,w){const c=w/2,ring=(r,f)=>{g.beginPath();g.arc(c,c,w*r,0,TAU);g.fillStyle=f;g.fill()};ring(.49,'#2b1a2f');ring(.455,ARMY.gold);ring(.37,ARMY.coat);drawGrab(g,c,c+w*.01,w*.27)}
-function drawFlag(g,w,h){g.fillStyle=ARMY.coat;g.fillRect(0,0,w,h);g.fillStyle=ARMY.gold;g.fillRect(0,0,w,h*.15);g.fillRect(0,h*.85,w,h*.15);drawGrab(g,w/2,h/2,h*.3)}
-const armyPic=(draw,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c.toDataURL()};
+// ---- the Grabistan Gift Force: a plain green field uniform
+const ARMY={shirt:'#869a5a',pants:'#7f9058',vest:'#6a8a50',pouch:'#82a364',flap:'#54703f',pad:'#7f9c66',boot:'#a8523a',gold:'#ffc53d'};
 const DISPLAY='"Lilita One",ui-rounded,"Arial Rounded MT Bold","Arial Black",sans-serif';
 function textSign(lines,o={}){
   const w=o.w||512,h=o.h||256;
@@ -982,12 +971,14 @@ function music(){if(!A.ctx||A.ctx.state!=='running'||S.set.music<=0)return;const
 const PL={x:3,z:14,vx:0,vz:0,yaw:.8,run:0,grabT:0,streak:0,streakT:0,yoink:0,yoinkCd:0,dust:0,house:null,prog:0,stun:0,goto:null};
 function buildPlayer(){
   const gold=P('p_skin')>0;
-  const g=biped({skin:'#f2b48c',shirt:ARMY.coat,coat:1,pants:ARMY.dark,boot:L('shoes')?'#ff5a5f':'#2a2030',mask:1,stache:'#4a2c20',hat:'helmet',hatc:gold?ARMY.gold:ARMY.coat,brim:gold?ARMY.coat:ARMY.gold,cuff:ARMY.gold,glove:'#fff',big:1,belt:'#2a2030',s:1});
+  const g=biped({skin:'#f2b48c',shirt:ARMY.shirt,pants:ARMY.pants,boot:L('shoes')?'#c8553a':ARMY.boot,mask:1,stache:'#4a2c20',hat:'helmet',hatc:gold?ARMY.gold:ARMY.vest,brim:gold?ARMY.vest:ARMY.flap,big:1,s:1});
   const u=g.userData;
-  // Grabistan uniform: gold shoulders and buttons, a badge on the coat and helmet, and a flag that flies over the sack
-  const un=mb();for(const x of[-1,1]){un.box(x*.45,1.46,0,.36,.12,.42,ARMY.gold,0,0,-x*.22);for(const y of[.98,1.2])un.ball(x*.09,y,.47,.05,ARMY.gold)}u.body.add(un.mesh());
-  const badge=(o,s,x,y,z,rx,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(s,s),MAT.badge);m.position.set(x,y,z);m.rotation.set(rx,ry,0,'YXZ');o.add(m)};badge(u.head,.46,0,.86,.62,-.42,0);badge(u.body,.4,.27,1.24,.46,-.12,.5);
-  u.flag=new T.Group();u.flag.add(mb().cyl(0,-1.7,0,.045,3,'#c9973c',6).ball(0,1.34,0,.1,ARMY.gold).mesh());const cl=new T.Mesh(new T.PlaneGeometry(1.7,1.1,10,1),MAT.flag);cl.geometry.translate(.87,.7,0);cl.castShadow=true;u.flag.add(cl);u.cloth=cl.geometry.attributes.position;u.body.add(u.flag);
+  // green field uniform: a vest with pouches, a belt, knee pads and tall boots
+  const un=mb();un.cyl(0,.55,0,.45,.21,ARMY.pants,14,.5).cyl(0,.72,0,.525,.12,'#2b2b26',14).cyl(0,.84,0,.56,.54,ARMY.vest,14,.47);
+  for(const x of[-1,1])un.box(x*.3,1.36,0,.17,.14,.74,ARMY.flap,0,0,-x*.16);
+  for(let i=0;i<4;i++){const a=(i-1.5)*.42,x=Math.sin(a)*.57,z=Math.cos(a)*.57;un.box(x,.86,z,.2,.27,.13,ARMY.pouch,0,a).box(x,1.07,z,.22,.09,.16,ARMY.flap,0,a)}
+  un.box(-.14,1.2,.5,.3,.15,.12,ARMY.pouch,0,-.2);u.body.add(un.mesh());
+  for(const l of u.legs)l.add(mb().ball(0,-.25,.19,.165,ARMY.pad,{sy:1.05,sz:.6}).cyl(0,-.28,0,.205,.06,ARMY.flap,8).cyl(0,-.5,0,.195,.12,L('shoes')?'#c8553a':ARMY.boot,8).mesh());
   const sk=mb();sk.ball(0,.55,0,.72,'#a5703f',{sy:1.05,lo:1}).cyl(0,1.12,0,.22,.3,'#a5703f',8,.36).tor(0,1.16,0,.25,.06,'#ffc53d',Math.PI/2).box(.32,.5,.5,.4,.4,.1,'#e5383b',.5,0,.2);
   u.sack=sk.mesh();u.sack.position.set(0,.75,-.62);u.body.add(u.sack);
   const cr=mb();cr.cyl(0,-.2,0,.07,1.15,'#fff',7).cyl(0,.05,0,.085,.16,'#e5383b',7).cyl(0,.4,0,.085,.16,'#e5383b',7).cyl(0,.75,0,.085,.16,'#e5383b',7).tor(.16,.95,0,.16,.07,'#e5383b');u.crow=cr.mesh();u.crow.position.set(0,-.7,.12);u.crow.rotation.x=1.2;u.arms[0].add(u.crow);
@@ -1007,8 +998,6 @@ function animPlayer(dt,t){
   const u=PL.g.userData,fast=S.act.speed>0;PL.g.position.set(PL.x,0,PL.z);PL.g.rotation.y=PL.yaw;
   const mv=PL.mv||0;PL.ph=(PL.ph||0)+dt*(7+Math.min(34,mv)*.62);animBiped(PL.g,PL.ph,PL.run,{f:1});u.body.rotation.x=PL.run*(.08+Math.min(.42,mv*.014));for(const a of u.arms)a.scale.setScalar(1+.08*L('hands'));if(u.mech){u.body.position.y+=2.7;u.mech.position.y=1.8+Math.abs(Math.sin(t*6))*.25*PL.run;u.mech.rotation.z=Math.sin(t*6)*.06*PL.run}
   const f=S.bag.n/D.cap,bs=(.5+f*.75)*(1+L('bag')*.09+L('pocket')*.18);u.sack.scale.setScalar(lerp(u.sack.scale.x,bs,1-Math.exp(-8*dt)));u.sack.rotation.z=Math.sin(t*9)*.06*PL.run;u.sack.position.z=-.5-bs*.22;
-  // the wind always blows the flag across the screen, so it can be read whichever way he runs
-  const fp=u.cloth;u.flag.position.set(-.5,Math.max(2.35,.85+1.3*u.sack.scale.x)+(u.mag.visible?.6:0),-.35);u.flag.rotation.y=Math.PI/4-PL.yaw+Math.sin(t*1.3)*.12;for(let i=0;i<fp.count;i++){const x=fp.getX(i);fp.setZ(i,Math.sin(x*4-t*(6+PL.run*5))*.09*x)}fp.needsUpdate=true;
   if(PL.grabA>0){PL.grabA-=dt*5;const k=Math.sin(Math.max(0,PL.grabA)*Math.PI);u.arms[0].rotation.x=-1.9*k;u.arms[1].rotation.x=-1.9*k;u.body.scale.set(1+.07*k,1-.1*k,1+.07*k)}else u.body.scale.set(1,1,1);
   if(PL.yoink>0){u.body.rotation.x=1.15*Math.sin(PL.yoink/.32*Math.PI);u.body.position.y+=.5*Math.sin(PL.yoink/.32*Math.PI)}
   if(PL.throwA>0){u.arms[1].rotation.x=-3+3.4*(1-PL.throwA);u.arms[1].rotation.z=.2}else u.arms[1].rotation.z=.25;
@@ -1826,10 +1815,10 @@ function populate(){
 function rebuild(){disposeScene();S.exp=S.exp||{n:0,val:0};buildScene();populate();setQuality();syncDev();soundIcon();vol()}
 function showTitle(){MODE='title';A.mode='game';$id('title').classList.add('on');$id('hud').classList.remove('on');$id('banner').classList.remove('on');$id('tPlay').textContent=S.life>0||S.prestige?'Continue':'Play';resize();setTimeout(()=>$id('tPlay').focus({preventScroll:true}),50)}
 // ---- the intro: a close look at him while the player reads who he is
-const IV={n:0,t:0,pos:null},introPic=()=>IV.pics||(IV.pics={badge:`<img alt="Grabistan Gift Force badge" src="${armyPic(drawBadge,192,192)}">`,flag:`<img alt="Flag of Grabistan" src="${armyPic(drawFlag,288,186)}">`,scroll:ic('scroll')});
+const IV={n:0,t:0,pos:null};
 const pressPlay=()=>S.met?startPlay():startIntro();
 function startIntro(){audioOn();MODE='intro';IV.t=0;IV.pos=[PL.x,PL.z,PL.yaw];PL.x=3;PL.z=18;PL.yaw=Math.PI/4;PL.run=PL.mv=0;const u=PL.g.userData;u.crow.visible=u.mag.visible=u.vac.visible=false;$id('title').classList.remove('on');$id('intro').classList.add('on');resize();introStep(0)}
-function introStep(n){if(n>=INTRO.length){endIntro();return}IV.n=n;const s=INTRO[n];$id('inPic').innerHTML=introPic()[s.pic];$id('inT').textContent=s.t;$id('inD').textContent=s.d;$id('inNext').textContent=n<INTRO.length-1?'Next':'Start stealing';$id('inNext').focus({preventScroll:true});SFX.ui()}
+function introStep(n){if(n>=INTRO.length){endIntro();return}IV.n=n;const s=INTRO[n];$id('inPic').innerHTML=ic(s.pic);$id('inT').textContent=s.t;$id('inD').textContent=s.d;$id('inNext').textContent=n<INTRO.length-1?'Next':'Start stealing';$id('inNext').focus({preventScroll:true});SFX.ui()}
 function endIntro(){if(MODE!=='intro')return;[PL.x,PL.z,PL.yaw]=IV.pos;S.met=true;dressPlayer();$id('intro').classList.remove('on');startPlay();save()}
 function startPlay(){audioOn();MODE='play';$id('title').classList.remove('on');$id('hud').classList.add('on');document.activeElement?.blur();resize();UI.dirty=true;SFX.hoho();offline()}
 function offline(){const away=(Date.now()-S.last)/1000;S.last=Date.now();if(D.auto<=0||away<90||S.offDone)return;const t=Math.min(away,D.off.hours*3600),v=Math.min(autoIncome()*D.off.rate*t,goal()*.2);if(v<1)return;S.offDone=true;MODE='pause';

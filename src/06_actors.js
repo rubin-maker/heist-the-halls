@@ -2,12 +2,14 @@
 const PL={x:3,z:14,vx:0,vz:0,yaw:.8,run:0,grabT:0,streak:0,streakT:0,yoink:0,yoinkCd:0,dust:0,house:null,prog:0,stun:0,goto:null};
 function buildPlayer(){
   const gold=P('p_skin')>0;
-  const g=biped({skin:'#f2b48c',shirt:ARMY.coat,coat:1,pants:ARMY.dark,boot:L('shoes')?'#ff5a5f':'#2a2030',mask:1,stache:'#4a2c20',hat:'helmet',hatc:gold?ARMY.gold:ARMY.coat,brim:gold?ARMY.coat:ARMY.gold,cuff:ARMY.gold,glove:'#fff',big:1,belt:'#2a2030',s:1});
+  const g=biped({skin:'#f2b48c',shirt:ARMY.shirt,pants:ARMY.pants,boot:L('shoes')?'#c8553a':ARMY.boot,mask:1,stache:'#4a2c20',hat:'helmet',hatc:gold?ARMY.gold:ARMY.vest,brim:gold?ARMY.vest:ARMY.flap,big:1,s:1});
   const u=g.userData;
-  // Grabistan uniform: gold shoulders and buttons, a badge on the coat and helmet, and a flag that flies over the sack
-  const un=mb();for(const x of[-1,1]){un.box(x*.45,1.46,0,.36,.12,.42,ARMY.gold,0,0,-x*.22);for(const y of[.98,1.2])un.ball(x*.09,y,.47,.05,ARMY.gold)}u.body.add(un.mesh());
-  const badge=(o,s,x,y,z,rx,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(s,s),MAT.badge);m.position.set(x,y,z);m.rotation.set(rx,ry,0,'YXZ');o.add(m)};badge(u.head,.46,0,.86,.62,-.42,0);badge(u.body,.4,.27,1.24,.46,-.12,.5);
-  u.flag=new T.Group();u.flag.add(mb().cyl(0,-1.7,0,.045,3,'#c9973c',6).ball(0,1.34,0,.1,ARMY.gold).mesh());const cl=new T.Mesh(new T.PlaneGeometry(1.7,1.1,10,1),MAT.flag);cl.geometry.translate(.87,.7,0);cl.castShadow=true;u.flag.add(cl);u.cloth=cl.geometry.attributes.position;u.body.add(u.flag);
+  // green field uniform: a vest with pouches, a belt, knee pads and tall boots
+  const un=mb();un.cyl(0,.55,0,.45,.21,ARMY.pants,14,.5).cyl(0,.72,0,.525,.12,'#2b2b26',14).cyl(0,.84,0,.56,.54,ARMY.vest,14,.47);
+  for(const x of[-1,1])un.box(x*.3,1.36,0,.17,.14,.74,ARMY.flap,0,0,-x*.16);
+  for(let i=0;i<4;i++){const a=(i-1.5)*.42,x=Math.sin(a)*.57,z=Math.cos(a)*.57;un.box(x,.86,z,.2,.27,.13,ARMY.pouch,0,a).box(x,1.07,z,.22,.09,.16,ARMY.flap,0,a)}
+  un.box(-.14,1.2,.5,.3,.15,.12,ARMY.pouch,0,-.2);u.body.add(un.mesh());
+  for(const l of u.legs)l.add(mb().ball(0,-.25,.19,.165,ARMY.pad,{sy:1.05,sz:.6}).cyl(0,-.28,0,.205,.06,ARMY.flap,8).cyl(0,-.5,0,.195,.12,L('shoes')?'#c8553a':ARMY.boot,8).mesh());
   const sk=mb();sk.ball(0,.55,0,.72,'#a5703f',{sy:1.05,lo:1}).cyl(0,1.12,0,.22,.3,'#a5703f',8,.36).tor(0,1.16,0,.25,.06,'#ffc53d',Math.PI/2).box(.32,.5,.5,.4,.4,.1,'#e5383b',.5,0,.2);
   u.sack=sk.mesh();u.sack.position.set(0,.75,-.62);u.body.add(u.sack);
   const cr=mb();cr.cyl(0,-.2,0,.07,1.15,'#fff',7).cyl(0,.05,0,.085,.16,'#e5383b',7).cyl(0,.4,0,.085,.16,'#e5383b',7).cyl(0,.75,0,.085,.16,'#e5383b',7).tor(.16,.95,0,.16,.07,'#e5383b');u.crow=cr.mesh();u.crow.position.set(0,-.7,.12);u.crow.rotation.x=1.2;u.arms[0].add(u.crow);
@@ -27,8 +29,6 @@ function animPlayer(dt,t){
   const u=PL.g.userData,fast=S.act.speed>0;PL.g.position.set(PL.x,0,PL.z);PL.g.rotation.y=PL.yaw;
   const mv=PL.mv||0;PL.ph=(PL.ph||0)+dt*(7+Math.min(34,mv)*.62);animBiped(PL.g,PL.ph,PL.run,{f:1});u.body.rotation.x=PL.run*(.08+Math.min(.42,mv*.014));for(const a of u.arms)a.scale.setScalar(1+.08*L('hands'));if(u.mech){u.body.position.y+=2.7;u.mech.position.y=1.8+Math.abs(Math.sin(t*6))*.25*PL.run;u.mech.rotation.z=Math.sin(t*6)*.06*PL.run}
   const f=S.bag.n/D.cap,bs=(.5+f*.75)*(1+L('bag')*.09+L('pocket')*.18);u.sack.scale.setScalar(lerp(u.sack.scale.x,bs,1-Math.exp(-8*dt)));u.sack.rotation.z=Math.sin(t*9)*.06*PL.run;u.sack.position.z=-.5-bs*.22;
-  // the wind always blows the flag across the screen, so it can be read whichever way he runs
-  const fp=u.cloth;u.flag.position.set(-.5,Math.max(2.35,.85+1.3*u.sack.scale.x)+(u.mag.visible?.6:0),-.35);u.flag.rotation.y=Math.PI/4-PL.yaw+Math.sin(t*1.3)*.12;for(let i=0;i<fp.count;i++){const x=fp.getX(i);fp.setZ(i,Math.sin(x*4-t*(6+PL.run*5))*.09*x)}fp.needsUpdate=true;
   if(PL.grabA>0){PL.grabA-=dt*5;const k=Math.sin(Math.max(0,PL.grabA)*Math.PI);u.arms[0].rotation.x=-1.9*k;u.arms[1].rotation.x=-1.9*k;u.body.scale.set(1+.07*k,1-.1*k,1+.07*k)}else u.body.scale.set(1,1,1);
   if(PL.yoink>0){u.body.rotation.x=1.15*Math.sin(PL.yoink/.32*Math.PI);u.body.position.y+=.5*Math.sin(PL.yoink/.32*Math.PI)}
   if(PL.throwA>0){u.arms[1].rotation.x=-3+3.4*(1-PL.throwA);u.arms[1].rotation.z=.2}else u.arms[1].rotation.z=.25;

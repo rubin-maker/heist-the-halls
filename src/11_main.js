@@ -28,10 +28,10 @@ function populate(){
 function rebuild(){disposeScene();S.exp=S.exp||{n:0,val:0};buildScene();populate();setQuality();syncDev();soundIcon();vol()}
 function showTitle(){MODE='title';A.mode='game';$id('title').classList.add('on');$id('hud').classList.remove('on');$id('banner').classList.remove('on');$id('tPlay').textContent=S.life>0||S.prestige?'Continue':'Play';resize();setTimeout(()=>$id('tPlay').focus({preventScroll:true}),50)}
 // ---- the intro: a close look at him while the player reads who he is
-const IV={n:0,t:0,pos:null},introPic=()=>IV.pics||(IV.pics={badge:`<img alt="Grabistan Gift Force badge" src="${armyPic(drawBadge,192,192)}">`,flag:`<img alt="Flag of Grabistan" src="${armyPic(drawFlag,288,186)}">`,scroll:ic('scroll')});
+const IV={n:0,t:0,pos:null};
 const pressPlay=()=>S.met?startPlay():startIntro();
 function startIntro(){audioOn();MODE='intro';IV.t=0;IV.pos=[PL.x,PL.z,PL.yaw];PL.x=3;PL.z=18;PL.yaw=Math.PI/4;PL.run=PL.mv=0;const u=PL.g.userData;u.crow.visible=u.mag.visible=u.vac.visible=false;$id('title').classList.remove('on');$id('intro').classList.add('on');resize();introStep(0)}
-function introStep(n){if(n>=INTRO.length){endIntro();return}IV.n=n;const s=INTRO[n];$id('inPic').innerHTML=introPic()[s.pic];$id('inT').textContent=s.t;$id('inD').textContent=s.d;$id('inNext').textContent=n<INTRO.length-1?'Next':'Start stealing';$id('inNext').focus({preventScroll:true});SFX.ui()}
+function introStep(n){if(n>=INTRO.length){endIntro();return}IV.n=n;const s=INTRO[n];$id('inPic').innerHTML=ic(s.pic);$id('inT').textContent=s.t;$id('inD').textContent=s.d;$id('inNext').textContent=n<INTRO.length-1?'Next':'Start stealing';$id('inNext').focus({preventScroll:true});SFX.ui()}
 function endIntro(){if(MODE!=='intro')return;[PL.x,PL.z,PL.yaw]=IV.pos;S.met=true;dressPlayer();$id('intro').classList.remove('on');startPlay();save()}
 function startPlay(){audioOn();MODE='play';$id('title').classList.remove('on');$id('hud').classList.add('on');document.activeElement?.blur();resize();UI.dirty=true;SFX.hoho();offline()}
 function offline(){const away=(Date.now()-S.last)/1000;S.last=Date.now();if(D.auto<=0||away<90||S.offDone)return;const t=Math.min(away,D.off.hours*3600),v=Math.min(autoIncome()*D.off.rate*t,goal()*.2);if(v<1)return;S.offDone=true;MODE='pause';
