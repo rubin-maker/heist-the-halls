@@ -22,6 +22,7 @@ class App {
   async js(code) { const r = await this.send('Runtime.evaluate', { expression: /\bawait\b|;/.test(code) ? `(async()=>{${code}})()` : code, awaitPromise: true, returnByValue: true }); const x = r.result?.exceptionDetails; if (x) throw new Error(x.exception?.description || x.text); return r.result?.result?.value; }
   async click(sel) { const p = await this.js(`const r=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]`); for (const type of ['mousePressed', 'mouseReleased']) this.send('Input.dispatchMouseEvent', { type, x: p[0], y: p[1], button: 'left', clickCount: 1 }); await wait(250); }
   async shot(name) { const r = await this.send('Page.captureScreenshot', { format: 'png' }); if (r.result) Deno.writeFileSync(`${out}/${name}.png`, Uint8Array.from(atob(r.result.data), c => c.charCodeAt(0))); }
+  async begin() { await this.click('#tPlay'); await wait(500); const intro = await this.js("document.getElementById('intro').classList.contains('on')"); if (intro) { await this.click('#inSkip'); await wait(300); } return intro; }
   async gone(ms = 8000) { const a = Date.now(); await Promise.race([this.done, wait(ms)]); return this.closed ? Date.now() - a + 1 : 0; }
   async kill() { if (!this.closed) { try { this.child.kill('SIGKILL'); } catch { /* already gone */ } await Promise.race([this.done, wait(3000)]); } }
 }
@@ -47,8 +48,10 @@ await part('First start', async open => {
 
 await part('Play, save, reopen', async open => {
   const dir = `${tmp}/Zoë & Jürgen's PC`; let a = await open(dir, { files: windowed }); check('opens from a folder with accents and symbols', !!a.ready); if (!a.ready) return;
-  await a.click('#tPlay'); await wait(800); const r = await a.js("HTH.S.tut=9;const h=HTH.W.houses[1];HTH.PL.x=h.door.x;HTH.PL.z=h.door.z+.3;let n=0;while(!HTH.HOMES.length&&n++<300)HTH.tick(1/60);for(let i=0;i<200;i++)HTH.tick(1/60);return [HTH.HOMES.length,HTH.S.kids,HTH.S.stolen]");
+  await a.click('#tPlay'); await wait(1500); const seen = []; for (let i = 0; i < 3; i++) { seen.push(await a.js("document.getElementById('intro').innerText")); if (!i) await a.shot('2-intro'); await a.click('#inNext'); await wait(300); }
+  check('new game explains who he is', /Sergeant Swipe/.test(seen[0]) && /Grabistan/.test(seen[1]) && /General Grabb/.test(seen[2]) && await a.js("HTH.MODE==='play'")); const r = await a.js("HTH.S.tut=9;const h=HTH.W.houses[1];HTH.PL.x=h.door.x;HTH.PL.z=h.door.z+.3;let n=0;while(!HTH.HOMES.length&&n++<300)HTH.tick(1/60);for(let i=0;i<200;i++)HTH.tick(1/60);return [HTH.HOMES.length,HTH.S.kids,HTH.S.stolen]");
   check('break-in with crying kids', r[0] === 1 && r[1] > 0 && r[2] > 0, `${r[1]} kids, ${r[2]} stolen`); await a.shot('3-break-in');
+  const h = await a.js("HTH.santaFly(0);for(let i=0;i<200;i++)HTH.tick(1/60);const on=document.getElementById('snow').classList.contains('on');for(let k=0;k<30&&HTH.SANTA.hits<8;k++){HTH.SANTA.cd=0;HTH.SANTA.t=Math.min(HTH.SANTA.t,.55);HTH.PL.x=HTH.SANTA.ox;HTH.PL.z=HTH.SANTA.oz;HTH.throwSnow(true);for(let i=0;i<30;i++)HTH.tick(1/60)}return [on,HTH.SANTA.hits,HTH.S.eights]"); check('eight snowballs hit Santa', h[0] && h[1] === 8 && h[2] === 1, `${h[1]} hits`);
   const f = await a.js("let n=0;const t=performance.now();await new Promise(d=>{const s=()=>{n++;performance.now()-t<3000?requestAnimationFrame(s):d()};s()});const m=[];for(let i=0;i<40;i++){const b=performance.now();HTH.tick(1/60);m.push(performance.now()-b)}return [Math.round(n/3),m.sort((x,y)=>x-y)[20].toFixed(1),HTH.audio]"); console.log(`      ${f[0]} frames a second, ${f[1]} ms of work per frame`);
   if (f[0] < 38) { // no graphics chip here: the game should notice and simplify itself
     const low = await until(() => a.js('HTH.renderer().shadowMap.enabled===false'), 45000, 1000); const g = await a.js("let n=0;const t=performance.now();await new Promise(d=>{const s=()=>{n++;performance.now()-t<4000?requestAnimationFrame(s):d()};s()});return Math.round(n/4)"); check('slow computer gets simpler graphics by itself', !!low, `${f[0]} to ${g} frames a second`); await a.shot('3b-simple-graphics');
@@ -57,19 +60,19 @@ await part('Play, save, reopen', async open => {
   await a.js('HTH.S.cash=4321;return 1'); await a.click('#bPause'); await a.shot('4-pause'); await a.click('#mbody [data-do=exit]'); let ms = await a.gone(); check('Save and quit from the pause menu', !!ms, ms && `${ms} ms`); check('save file written', Math.round(json(`${dir}/save.json`)?.cash) === 4321); check('no errors', !a.errors.length, a.errors.join(' | '));
   a = await open(dir); check('reopens with the same save', Math.round(await a.js('HTH.S.cash')) >= 4321);
   const b = new Deno.Command(exe, { args: [`--user-data-dir=${dir}`, ...extra], stdout: 'null', stderr: 'null' }).spawn(); const second = await Promise.race([b.status.then(() => true), wait(10000)]); check('opening it twice keeps one window', !!second && !a.closed); if (!second) b.kill('SIGKILL');
-  await a.click('#tPlay'); await wait(500); await a.js('HTH.S.cash=5555;return 1'); a.js('window.close()').catch(() => {}); ms = await a.gone(); check('closing the window saves too', !!ms && Math.round(json(`${dir}/save.json`)?.cash) >= 5555);
+  check('intro only shows once', !(await a.begin()) && await a.js("HTH.MODE==='play'")); await a.js('HTH.S.cash=5555;return 1'); a.js('window.close()').catch(() => {}); ms = await a.gone(); check('closing the window saves too', !!ms && Math.round(json(`${dir}/save.json`)?.cash) >= 5555);
   Deno.writeTextFileSync(`${dir}/save.json`, '{"v":1,"cash":'); a = await open(dir); check('a damaged save falls back to the backup', Math.round(await a.js('HTH.S.cash')) >= 4321); await a.click('#title [data-do=exit]'); await a.gone();
 });
 
 await part('The ending', async open => {
-  const a = await open(`${tmp}/end`, { files: windowed }); if (!a.ready) return check('opens', false); await a.click('#tPlay'); await wait(500);
+  const a = await open(`${tmp}/end`, { files: windowed }); if (!a.ready) return check('opens', false); await a.begin();
   await a.js(`(0,eval)(${JSON.stringify(sim)});HTH.S.tut=9;HTH.S.cash=1e9;HTH.buyDome();return 1`); await wait(1500); await a.shot('5-santa'); await a.js("document.getElementById('skip').click();return 1");
   const r = await a.js("const r=await Promise.race([winBoss(),new Promise(r=>setTimeout(()=>r('ran out of time'),50000))]);document.getElementById('skip').click();await new Promise(r=>setTimeout(r,1200));return [r,HTH.S.won,document.getElementById('mbody').innerText.slice(0,23)]");
   check('beat Santa and see the ending', r?.[1] === true && r[2].startsWith('Christmas is cancelled'), r?.[0]); await a.shot('6-ending'); check('no errors', !a.errors.length, a.errors.join(' | ')); await a.js("HTH.save();desktop.quit();return 1"); await a.gone();
 });
 
 if (WIN) await part('Normal start, no test folder', async open => {
-  const a = await open(null, { own: true }); if (!a.ready) return check('opens', false); await a.click('#tPlay'); await wait(500); await a.js('HTH.save();desktop.quit();return 1'); await a.gone();
+  const a = await open(null, { own: true }); if (!a.ready) return check('opens', false); await a.begin(); await a.js('HTH.save();desktop.quit();return 1'); await a.gone();
   const f = `${Deno.env.get('APPDATA')}\\Heist the Halls\\save.json`; check('saves in the usual Windows place', !!json(f), 'AppData\\Roaming\\Heist the Halls');
 });
 

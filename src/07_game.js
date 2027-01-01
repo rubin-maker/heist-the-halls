@@ -204,7 +204,7 @@ function update(dt){
 }
 const FZ={k:0};
 function animate(dt,t){ // visuals only
-  animPlayer(dt,t);updateNPCs(dt,t);if(!SIM)updateStars(dt,t);updateWorkers(dt,t);if(!SIM)clearShot();animHQ(dt,t);updateSanta(dt,t);
+  animPlayer(dt,t);updateNPCs(dt,t);if(!SIM)updateBalls(dt,t);updateWorkers(dt,t);if(!SIM)clearShot();animHQ(dt,t);updateSanta(dt,t);
   for(const z of W.zones){if(z.power!==z.target||z.first===undefined){z.first=1;z.power=clamp(z.power+Math.sign(z.target-z.power)*dt*.7,0,1);if(Math.abs(z.power-z.target)<.02)z.power=z.target;const p=z.power;z.pts.material.uniforms.power.value=p;z.dec.material.opacity=p;z.houses.forEach((h,i)=>{const q=clamp(p*2-i*.2,0,1);h.pw=q;h.lit=-1});z.trees.forEach(o=>{if(o.gl)o.gl.material.uniforms.power.value=p;o.g.children[1].visible=p>.4})}
     for(const h of z.houses){const want=h.pw>.5&&(h.cool<=0||h.home)?1:0;if(h.lit!==want){h.lit=want;h.wm.material=want?MAT.glow:MAT.off}h.gp.material.uniforms.power.value=h.pw;h.dec.material.opacity=h.pw*(want?1:.35);
       if(h.wob>0){const s=L('house')&&h.wob>.14?1:.25,k=Math.sin(h.wob*34)*h.wob*.13*s;h.g.scale.set(1-k,1+k*1.6,1-k)}else if(h.g.scale.x!==1)h.g.scale.set(1,1,1)}}
@@ -237,22 +237,22 @@ function bindInput(){
   addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const inp=/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)&&document.activeElement.type!=='range';if(inp)return;audioOn();
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code)&&(MODE==='play'||MODE==='boss'))e.preventDefault();if(e.repeat)return;IN.keys[e.code]=1;
     if(MODE==='boss'){if(e.code==='Space'||e.code==='Enter')bossPress();return}
-    if(e.code==='Escape'){if(UI.tree)closeTree();else if(UI.modal)closeModal();else if(MODE==='play')openPause();else if(MODE==='pause')closePause();return}
-    if(MODE==='title'&&(e.code==='Enter'||e.code==='Space')&&!UI.modal){startPlay();return}
+    if(e.code==='Escape'){if(MODE==='intro')endIntro();else if(UI.tree)closeTree();else if(UI.modal)closeModal();else if(MODE==='play')openPause();else if(MODE==='pause')closePause();return}
+    if((MODE==='title'||MODE==='intro')&&(e.code==='Enter'||e.code==='Space')&&!UI.modal){if(document.activeElement?.tagName!=='BUTTON'){e.preventDefault();MODE==='title'?pressPlay():introStep(IV.n+1)}return}
     if(MODE!=='play')return;
     if(UI.modal)return;
     if(e.code==='KeyU'||e.code==='Tab'){UI.tree?closeTree():openTree();return}
     if(UI.tree)return;
-    if(e.code==='Space')yoink();else if(e.code==='KeyF')throwStar();else if(e.code==='KeyP')openPause();else if(e.code==='KeyE')interact();else if(e.code==='KeyM')toggleMute();else if(/^Digit[1-6]$/.test(e.code)){const l=ABILITIES.filter(a=>L(a.up));const a=ABILITIES[+e.code[5]-1];if(a)useAbility(a.id)}
+    if(e.code==='Space')yoink();else if(e.code==='KeyF')throwSnow();else if(e.code==='KeyP')openPause();else if(e.code==='KeyE')interact();else if(e.code==='KeyM')toggleMute();else if(/^Digit[1-6]$/.test(e.code)){const l=ABILITIES.filter(a=>L(a.up));const a=ABILITIES[+e.code[5]-1];if(a)useAbility(a.id)}
     else if(e.code==='Backquote'&&!DESK){S.set.dev=!S.set.dev;UI.dirty=true;syncDev()}});
   addEventListener('keyup',e=>{IN.keys[e.code]=0});addEventListener('blur',()=>{IN.keys={};IN.mouse=null;IN.joy=null});
   const T2=new Map();let pinch=0;
-  cv.addEventListener('pointerdown',e=>{audioOn();TOUCH=e.pointerType==='touch';document.body.classList.toggle('touch',TOUCH);if(MODE==='boss'){bossPress();return}if(MODE!=='play')return;if(e.pointerType!=='touch'&&santaAt(e.clientX,e.clientY)){throwStar(true);return}try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  cv.addEventListener('pointerdown',e=>{audioOn();TOUCH=e.pointerType==='touch';document.body.classList.toggle('touch',TOUCH);if(MODE==='boss'){bossPress();return}if(MODE!=='play')return;if(e.pointerType!=='touch'&&santaAt(e.clientX,e.clientY)){throwSnow(true);return}try{cv.setPointerCapture(e.pointerId)}catch(_){}
     if(e.pointerType==='touch'){T2.set(e.pointerId,{x:e.clientX,y:e.clientY});if(T2.size===1){IN.js={x:e.clientX,y:e.clientY,t:performance.now(),m:0,id:e.pointerId};}else{IN.joy=null;IN.js=null;$id('joy').classList.remove('on');const p=[...T2.values()];pinch=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/zoom}}
     else IN.mouse={x:e.clientX,y:e.clientY}});
   cv.addEventListener('pointermove',e=>{if(IN.mouse&&e.pointerType!=='touch'){IN.mouse={x:e.clientX,y:e.clientY};return}if(!T2.has(e.pointerId))return;T2.set(e.pointerId,{x:e.clientX,y:e.clientY});if(T2.size===2&&pinch){const p=[...T2.values()];zoom=clamp(Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/pinch,.6,1.7);return}
     const j=IN.js;if(j&&j.id===e.pointerId){let dx=e.clientX-j.x,dy=e.clientY-j.y,d=Math.hypot(dx,dy);j.m=Math.max(j.m,d);if(j.m>10){const R=46;if(d>R){j.x+=dx*(1-R/d);j.y+=dy*(1-R/d);dx*=R/d;dy*=R/d}IN.joy={x:dx/R,y:dy/R};const el=$id('joy');el.classList.add('on');el.style.transform=`translate(${j.x}px,${j.y}px)`;el.firstElementChild.style.transform=`translate(${dx}px,${dy}px)`}}});
-  const up=e=>{if(e.pointerType!=='touch'){IN.mouse=null;return}const j=IN.js;if(j&&j.id===e.pointerId){if(j.m<=10&&performance.now()-j.t<350&&santaAt(e.clientX,e.clientY))throwStar(true);else if(j.m<=10&&performance.now()-j.t<350){const p=screenToGround(e.clientX,e.clientY);if(p)PL.goto={x:p.x,z:p.z}}IN.js=null;IN.joy=null;$id('joy').classList.remove('on')}T2.delete(e.pointerId);if(T2.size<2)pinch=0};
+  const up=e=>{if(e.pointerType!=='touch'){IN.mouse=null;return}const j=IN.js;if(j&&j.id===e.pointerId){if(j.m<=10&&performance.now()-j.t<350&&santaAt(e.clientX,e.clientY))throwSnow(true);else if(j.m<=10&&performance.now()-j.t<350){const p=screenToGround(e.clientX,e.clientY);if(p)PL.goto={x:p.x,z:p.z}}IN.js=null;IN.joy=null;$id('joy').classList.remove('on')}T2.delete(e.pointerId);if(T2.size<2)pinch=0};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
   cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0012),.6,1.7)},{passive:false});
 }

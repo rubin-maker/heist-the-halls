@@ -156,13 +156,19 @@ const PERMS = [
   { id:'p_skin',   n:'General\u2019s Gold Uniform', i:'medal', c:4, max:1, d:'A solid gold helmet. Income +25% from pure confidence.' },
 ];
 
+// Who he is and who sent him. Shown the first time you press Play, or from the Intro button.
+const INTRO = [
+  { pic:'badge',  t:'Meet Sergeant Swipe', d:'He looks like a burglar, but he is a soldier on a mission.' },
+  { pic:'flag',   t:'The Grabistan Gift Force', d:'That is his army. Grabistan is a tiny country where nobody ever gets presents.' },
+  { pic:'scroll', t:'His orders', d:'General Grabb sent him here to do two things: take every present, and stop Santa.' },
+];
 const LINES = {
   grab: ['Hey! That\u2019s Timmy\u2019s!','Is that MY brick castle?','Honey? HONEY?','I had the receipt!','Not the air fryer!','Those are just decorative!','I\u2019m telling Santa!','Take the fruitcake. Please.'],
   house:['WHERE is the piano?!','The cat was in that box!','We JUST wrapped those!','They took the stockings too!','At least they left the socks. Oh.'],
-  idle: ['Lovely night for it.','Is that a tank?','HOA will hear about this.','Merry Chr\u2014 wait.','Why are there so many vans?','I love this neighborhood.','Did that drone just wave?'],
+  idle: ['Lovely night for it.','Is that a tank?','Whose army is that?','Is that the flag of Grabistan?','HOA will hear about this.','Merry Chr\u2014 wait.','Why are there so many vans?','I love this neighborhood.','Did that drone just wave?'],
   freeze:['\u2026','(frozen)'],
   kids: ['WAAAAAH!','MOMMYYYY!','You\u2019re not Santa!','I was GOOD this year!','It had my NAME on it!','He took my BRICK CASTLE!','That was from GRANDMA!','WAAAH! WAAAAAH!','I\u2019m telling the INTERNET!','My therapist will hear about this!','Not the PUPPY one!','I ate all my BROCCOLI!'],
-  santa:['Ho ho OW!','Is that a STAR?','You\u2019re not even on my route!','Wrong holiday!','My good coat!','I respect your traditions! OW!','Seven?! How many ARE there?','EIGHT! It\u2019s always EIGHT!'],
+  santa:['Ho ho OW!','Is that a SNOWBALL?','Grabistan isn\u2019t even on my route!','Right down my collar!','My good coat!','Nice arm! OW!','Seven?! How many ARE there?','EIGHT! I\u2019m telling Mrs. Claus!'],
   party:['WOOOO!','This is my song!','Conga line!'],
 };
 const HQ_STAGES = [

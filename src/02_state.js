@@ -32,6 +32,7 @@ function load(){
   try{ j=JSON.parse(store.get()||'null') }catch(e){}
   if(j&&j.v===1){ S={...f,...j,set:{...f.set,...j.set}}; while(S.types.length<TYPES.length)S.types.push(0); }
   else S=f;
+  if(S.starHits){S.santaHits=S.starHits;S.eights=S.miracles||0;delete S.starHits;delete S.miracles} // counters from older saves
   if(DESK)S.set.dev=false;
   return !!j;
 }

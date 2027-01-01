@@ -43,10 +43,23 @@ function initMats(){
   MAT.pl=new T.MeshLambertMaterial({vertexColors:true,stencilWrite:true,stencilRef:1,stencilZPass:T.ReplaceStencilOp});
   MAT.ghost=new T.MeshBasicMaterial({color:'#ffc53d',transparent:true,opacity:.55,depthFunc:T.GreaterDepth,depthWrite:false,stencilWrite:true,stencilRef:1,stencilFunc:T.NotEqualStencilFunc,stencilZPass:T.ReplaceStencilOp});
   MAT.gtex=glowTex();
+  const cloth={side:T.DoubleSide,alphaTest:.5,stencilWrite:true,stencilRef:1,stencilZPass:T.ReplaceStencilOp};
+  MAT.badge=new T.MeshBasicMaterial({map:canvasTex(128,128,drawBadge),...cloth});MAT.flag=new T.MeshBasicMaterial({map:canvasTex(384,248,drawFlag),...cloth});
   raw('horn',()=>new T.CylinderGeometry(1,.4,1,14,1,true));raw('half',()=>new T.CylinderGeometry(1,1,1,16,1,false,0,Math.PI));
 }
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 const glowTex=()=>canvasTex(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.5)');r.addColorStop(.6,'rgba(255,255,255,.12)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
+// ---- the Grabistan Gift Force: purple and gold, with a hand grabbing a present
+const ARMY={coat:'#6d3fc0',dark:'#43247f',gold:'#ffc53d'};
+function drawGrab(g,x,y,s){ // about 2 units wide and tall
+  const box=(a,b,w,h,r,c)=>{g.beginPath();g.roundRect(a,b,w,h,r);g.fillStyle=c;g.fill();g.stroke()};
+  g.save();g.translate(x,y);g.scale(s,s);g.strokeStyle='#2b1a2f';g.lineWidth=.1;g.lineJoin='round';
+  box(-.74,-.12,1.48,1.06,.08,'#e5383b');g.fillStyle='#fff8ec';g.fillRect(-.13,-.07,.26,.96);
+  box(-.36,-1,.72,.4,.08,ARMY.gold);box(-.54,-.72,1.08,.66,.2,'#fff8ec');for(let i=0;i<4;i++)box(-.6+i*.3,-.3,.3,.62,.14,'#fff8ec');g.restore();
+}
+function drawBadge(g,w){const c=w/2,ring=(r,f)=>{g.beginPath();g.arc(c,c,w*r,0,TAU);g.fillStyle=f;g.fill()};ring(.49,'#2b1a2f');ring(.455,ARMY.gold);ring(.37,ARMY.coat);drawGrab(g,c,c+w*.01,w*.27)}
+function drawFlag(g,w,h){g.fillStyle=ARMY.coat;g.fillRect(0,0,w,h);g.fillStyle=ARMY.gold;g.fillRect(0,0,w,h*.15);g.fillRect(0,h*.85,w,h*.15);drawGrab(g,w/2,h/2,h*.3)}
+const armyPic=(draw,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c.toDataURL()};
 const DISPLAY='"Lilita One",ui-rounded,"Arial Rounded MT Bold","Arial Black",sans-serif';
 function textSign(lines,o={}){
   const w=o.w||512,h=o.h||256;
@@ -85,7 +98,6 @@ function biped(o){
   const skin=o.skin||'#f2b48c', shirt=o.shirt||'#d33', pants=o.pants||'#335', boot=o.boot||'#2a2030';
   const b=mb();
   b.ball(0,1.12,0,.52,shirt,{sy:1.08,sz:.9});
-  if(o.stripes)for(const y of [.86,1.1,1.34])b.cyl(0,y-.05,0,.5*(y>1.3?.95:1.04),.11,'#2a2438',14);
   if(o.belt)b.cyl(0,.74,0,.5,.13,o.belt,14).box(0,.72,.47,.2,.17,.08,'#ffc53d');
   if(o.coat)b.cyl(0,.5,0,.56,.35,shirt,14,.5);
   if(o.scarf)b.tor(0,1.56,0,.3,.12,o.scarf,Math.PI/2).box(.18,1.08,.42,.17,.46,.1,o.scarf);
@@ -99,11 +111,11 @@ function biped(o){
   if(o.stache)head.ball(-.15,hy*.52,hy*1.0,.15,o.stache,{sy:.45,rz:.35}).ball(.15,hy*.52,hy*1.0,.15,o.stache,{sy:.45,rz:-.35});
   if(o.beard)head.ball(0,hy*.3,hy*.62,hy*.78,'#fff',{sy:.9,sz:.6}).ball(-.15,hy*.55,hy*1.02,.15,'#fff',{sy:.5}).ball(.15,hy*.55,hy*1.02,.15,'#fff',{sy:.5});
   if(o.hat==='santa'||o.hat==='elf'){const hc=o.hatc||'#e5383b';head.cyl(0,hy*1.32,0,hy*.98,.2,o.hat==='elf'?'#ffc53d':'#fff',14).cone(0,hy*1.5,-.02,hy*.9,.75,hc,10,-.15).ball(0,hy*1.5+.78,-.14,.14,'#fff')}
-  if(o.hat==='helmet'){head.dome(0,hy*1.12,0,hy*1.14,o.hatc||'#4f6b3f',.92).cyl(0,hy*1.08,0,hy*1.26,.09,o.hatc||'#4f6b3f',16);if(o.star)head.cyl(0,hy*1.45,hy*.93,.16,.06,'#ffc53d',5,.16,1.25)}
+  if(o.hat==='helmet')head.dome(0,hy*1.12,0,hy*1.14,o.hatc||'#4f6b3f',.92).cyl(0,hy*1.08,0,hy*1.26,.09,o.brim||o.hatc||'#4f6b3f',16);
   if(o.hat==='beanie')head.dome(0,hy*1.1,0,hy*1.06,o.hatc||'#3a7bd5').cyl(0,hy*1.05,0,hy*1.1,.16,'#fff',14).ball(0,hy*2.2,0,.15,'#fff');
   if(o.hair)head.ball(0,hy*1.18,-.1,hy*1.02,o.hair,{sy:.82});
   const H=head.mesh(); H.position.y=1.52;
-  const arm=(side)=>{const m=mb();m.cyl(0,-.62,0,.15,.6,shirt,8,.17).ball(0,-.66,0,.18,o.glove||skin);const g=m.mesh();g.position.set(side*.52,1.45,0);g.rotation.z=side*.25;return g};
+  const arm=(side)=>{const m=mb();m.cyl(0,-.62,0,.15,.6,shirt,8,.17).ball(0,-.66,0,.18,o.glove||skin);if(o.cuff)m.cyl(0,-.56,0,.185,.12,o.cuff,8);const g=m.mesh();g.position.set(side*.52,1.45,0);g.rotation.z=side*.25;return g};
   const leg=(side)=>{const m=mb();m.cyl(0,-.5,0,.17,.5,pants,8,.2).ball(0,-.52,.1,.21,boot,{sy:.72,sz:1.45});const g=m.mesh();g.position.set(side*.24,.66,0);return g};
   if(o.lite){ // fewer draw calls for crowds
     const B=b.mesh(); body.add(B); body.add(H);

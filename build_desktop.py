@@ -83,5 +83,5 @@ def windows():
 
 if not WIN_ONLY: run(sys.executable,R/'build.py')
 with tempfile.TemporaryDirectory() as t:
-    TMP=Path(t).resolve(); shutil.rmtree(OUT,ignore_errors=True); icons()
+    TMP=Path(t).resolve(); [shutil.rmtree(OUT/d,ignore_errors=True) for d in (('Windows',) if WIN_ONLY else ('Mac','Windows'))]; icons()  # leave anything else in Steam Builds alone
     for made in ((windows(),) if WIN_ONLY else (mac(),windows())): print(made.relative_to(R),sum(f.stat().st_size for f in made.rglob('*') if f.is_file() and not f.is_symlink())//2**20,'MB')

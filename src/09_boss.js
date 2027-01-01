@@ -8,7 +8,7 @@ function buyDome(){
   if(S.cash<goal()||S.won||MODE==='boss')return;S.cash-=goal();S.spent+=goal();S.winTime=S.t;startBoss();
 }
 function startBoss(){
-  if(EVT.cur)endEvent();closeHomes();for(const q of STARS)scene.remove(q.s);STARS.length=0;for(const k in S.act)S.act[k]=0;closeTree();MODE='boss';$id('star').classList.remove('on');document.body.classList.remove('santa');A.mode='boss';A.step=0;$id('hud').classList.remove('on');$id('boss').classList.add('on');$id('aim').classList.remove('on');$id('bhp').classList.remove('on');$id('review').classList.remove('on');say('');
+  if(EVT.cur)endEvent();closeHomes();for(const q of BALLS)scene.remove(q.s);BALLS.length=0;for(const k in S.act)S.act[k]=0;closeTree();MODE='boss';$id('snow').classList.remove('on');document.body.classList.remove('santa');A.mode='boss';A.step=0;$id('hud').classList.remove('on');$id('boss').classList.add('on');$id('aim').classList.remove('on');$id('bhp').classList.remove('on');$id('review').classList.remove('on');say('');
   domeProgress(1);Object.assign(BS,{ph:'intro',t:0,hp:3,shots:0,miss:0,ball:null,cp:camera.position.clone(),cl:new T.Vector3(PL.x,0,PL.z),done:false,cool:0,slow:1,st:{}});
   const h=W.hq;h.shell.forEach(s=>{s.visible=true;s.rotation.z=0;s.position.set(0,3,0)});h.cannon.visible=true;h.cannon.position.y=-1.5;h.cannon.quaternion.identity();h.cannon.scale.setScalar(.8);
   if(!BS.sl){BS.sl=makeSleigh(true);BS.sl.scale.setScalar(1.25);scene.add(BS.sl);BS.sh=new T.Mesh(new T.SphereGeometry(9,24,16),new T.MeshBasicMaterial({color:'#7fd8ff',transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));scene.add(BS.sh);

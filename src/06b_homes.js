@@ -1,4 +1,4 @@
-// ---------- Break-ins: open-top living rooms, the kids inside, and stars for Santa ----------
+// ---------- Break-ins: open-top living rooms, the kids inside, and snowballs for Santa ----------
 const HOMES=[];
 const toW=(H,lx,lz)=>H.face?{x:H.x+lz,z:H.z-lx}:{x:H.x+lx,z:H.z+lz};
 const toL=(H,x,z)=>H.face?{x:H.z-z,z:x-H.x}:{x:x-H.x,z:z-H.z};
@@ -97,30 +97,31 @@ function dropModel(g){scene.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.di
 function endHome(n){const h=HOMES[n],H=h.H;dropModel(h.g);for(const k of h.kids)dropModel(k.g);W.blocks=W.blocks.filter(b=>!h.walls.includes(b));H.blk.off=false;H.home=null;H.cool=38/D.restock*rand(.9,1.15);H.g.visible=true;H.g.scale.set(1,1,1);for(let i=FX.G.length-1;i>=0;i--)if(FX.G[i].inn===H){W.zones[H.zi].present++;removeGround(i)}HOMES.splice(n,1);if(PL.inside===h)PL.inside=null}
 const closeHomes=()=>{while(HOMES.length)endHome(HOMES.length-1)};
 
-// ---- eight nights, eight stars
-const STARS=[],STARP=[];let starGeo=null;
-function starMesh(){if(!starGeo){const b=mb();for(const o of[0,1])for(let i=0;i<3;i++){const a=i*TAU/3+(o?Math.PI/2:-Math.PI/2),R=1;b.push(Math.cos(a)*R/2,Math.sin(a)*R/2,o?.05:-.05,0,1,0,a+Math.PI/2).box(0,-.1,0,R*1.73+.12,.2,.2,o?'#ffffff':'#8fd0ff').pop()}starGeo=b.geo()}return new T.Mesh(starGeo,MAT.glow)}
-function getStar(){let s=STARP.pop();if(!s){s=new T.Group();s.add(starMesh(),glowSprite('#2f7be0',3.4,.5))}scene.add(s);return s}
+// ---- snowballs for Santa
+const BALLS=[],BALLP=[];
+const ballMesh=()=>mb().ball(0,0,0,.55,'#ffffff',{lo:1}).ball(.2,.16,.12,.38,'#e3ecff',{lo:1}).ball(-.2,-.12,-.1,.4,'#f4f7ff',{lo:1}).mesh(MAT.std,false);
+const splatMesh=()=>mb().ball(0,0,0,.62,'#ffffff',{lo:1,sz:.32}).ball(.42,.3,0,.27,'#eef3ff',{lo:1,sz:.4}).ball(-.45,.18,0,.24,'#eef3ff',{lo:1,sz:.4}).ball(.1,-.52,0,.28,'#eef3ff',{lo:1,sz:.4}).mesh(MAT.std,false);
+function getBall(){let s=BALLP.pop();if(!s){s=new T.Group();s.add(ballMesh(),glowSprite('#cfe2ff',2.6,.4))}scene.add(s);return s}
 const santaUp=()=>SANTA.g&&SANTA.t>=0&&SANTA.t<1&&MODE==='play';
 function santaAt(x,y){if(!santaUp())return false;const p=SANTA.g.position,q=project(p.x,p.y+1,p.z);return q.on&&Math.hypot(q.x-x,q.y-y)<Math.max(80,innerHeight*.12)}
-function throwStar(sure){
+function throwSnow(sure){
   if(!santaUp()||SANTA.cd>0||SANTA.hits>=8)return false;SANTA.cd=.5;const p=SANTA.g.position,d=Math.hypot(p.x-PL.x,p.z-PL.z);
   if(d>36){if(every('far',900))floatText('Too far!',PL.x,3.2,PL.z,'warn',.8);return false}
-  const s=getStar();s.scale.setScalar(1.25);STARS.push({s,x:PL.x,y:2.4,z:PL.z,t:0,dur:.28+d/75,hit:sure||Math.random()<.88,ox:rand(-4,4),oy:rand(2.5,4)});
+  const s=getBall();s.scale.setScalar(1.25);BALLS.push({s,x:PL.x,y:2.4,z:PL.z,t:0,dur:.28+d/75,hit:sure||Math.random()<.88,ox:rand(-4,4),oy:rand(2.5,4)});
   PL.yaw=Math.atan2(p.x-PL.x,p.z-PL.z);PL.throwA=1;SFX.whoosh();return true}
-function updateStars(dt,t){
+function updateBalls(dt,t){
   if(SANTA.cd>0)SANTA.cd-=dt;if(PL.throwA>0)PL.throwA=Math.max(0,PL.throwA-dt*4);
-  if(IN.keys.KeyF&&santaUp()&&!UI.tree)throwStar();
-  for(let i=STARS.length-1;i>=0;i--){const q=STARS[i];q.t+=dt/q.dur;const p=SANTA.g?SANTA.g.position:null;if(p&&q.t<1){q.tx=p.x+(q.hit?0:q.ox);q.ty=p.y+(q.hit?1.2:q.oy);q.tz=p.z}
-    const k=q.t,x=lerp(q.x,q.tx??q.x,k),y=lerp(q.y,q.ty??9,k)+Math.sin(Math.min(1,k)*Math.PI)*1.6,z=lerp(q.z,q.tz??q.z,k);q.s.position.set(x,y,z);q.s.children[0].rotation.set(.5,t*6,t*15);q.sp=(q.sp||0)-dt;if(q.sp<=0){q.sp=.045;spark(x,y,z,pick(['#4aa8ff','#8fd0ff']),{v:.5,s:.8,life:.35})}
-    if(k>=1&&q.hit||k>1.7){scene.remove(q.s);STARP.push(q.s);STARS.splice(i,1);if(q.hit)hitSanta(x,y,z)}else if(!q.hit&&k>=1&&!q.m){q.m=1;floatText('Missed!',x,y,z,'warn',.8)}}
-  const on=santaUp();cls($id('star'),'on',on&&S.tut!==0);cls(document.body,'santa',on);if(on)[...$id('men').children].forEach((e,i)=>cls(e,'on',i<(SANTA.hits||0)));
+  if(IN.keys.KeyF&&santaUp()&&!UI.tree)throwSnow();
+  for(let i=BALLS.length-1;i>=0;i--){const q=BALLS[i];q.t+=dt/q.dur;const p=SANTA.g?SANTA.g.position:null;if(p&&q.t<1){q.tx=p.x+(q.hit?0:q.ox);q.ty=p.y+(q.hit?1.2:q.oy);q.tz=p.z}
+    const k=q.t,x=lerp(q.x,q.tx??q.x,k),y=lerp(q.y,q.ty??9,k)+Math.sin(Math.min(1,k)*Math.PI)*1.6,z=lerp(q.z,q.tz??q.z,k);q.s.position.set(x,y,z);q.s.children[0].rotation.set(.5,t*6,t*15);q.sp=(q.sp||0)-dt;if(q.sp<=0){q.sp=.045;spark(x,y,z,pick(['#dfeaff','#ffffff']),{v:.5,s:.8,life:.35})}
+    if(k>=1&&q.hit||k>1.7){scene.remove(q.s);BALLP.push(q.s);BALLS.splice(i,1);if(q.hit)hitSanta(x,y,z)}else if(!q.hit&&k>=1&&!q.m){q.m=1;floatText('Missed!',x,y,z,'warn',.8)}}
+  const on=santaUp();cls($id('snow'),'on',on&&S.tut!==0);cls(document.body,'santa',on);if(on)[...$id('tally').children].forEach((e,i)=>cls(e,'on',i<(SANTA.hits||0)));
 }
 function hitSanta(x,y,z){
-  if(!SANTA.g||!SANTA.g.visible)return;SANTA.hits=(SANTA.hits||0)+1;S.starHits=(S.starHits||0)+1;SANTA.wob=1;SFX.clang();shake(.12);sparks(x,y,z,22,['#8fd0ff','#fff','#ffd23f'],{v:6,s:1.4,life:.9});burst(x,y,z,8,['#c81d2c','#fff','#ffc53d'],{s:.25,v:5});
-  const m=starMesh();m.scale.setScalar(.55);const sd=Math.random()<.5?-1:1;m.position.set(sd*1.2,rand(.9,1.7),rand(-1.5,1.2));m.rotation.set(rand(-.4,.4),sd*1.4,rand(3));SANTA.g.add(m);SANTA.stuck.push(m);
+  if(!SANTA.g||!SANTA.g.visible)return;SANTA.hits=(SANTA.hits||0)+1;S.santaHits=(S.santaHits||0)+1;SANTA.wob=1;SFX.thud();shake(.12);sparks(x,y,z,12,['#cfe2ff','#fff'],{v:6,s:1.2,life:.7});burst(x,y,z,20,['#fff','#e3ecff','#fff'],{s:.24,v:5});
+  const m=splatMesh();m.scale.setScalar(rand(.8,1.05));const sd=Math.random()<.5?-1:1;m.position.set(sd*1.2,rand(.9,1.7),rand(-1.5,1.2));m.rotation.set(rand(-.4,.4),sd*1.4,rand(3));SANTA.g.add(m);SANTA.stuck.push(m);
   for(const f of FT)if(f.obj===SANTA.g)f.life=0;bubble(LINES.santa[Math.min(SANTA.hits,8)-1],SANTA.g,1.7);
   // presents shaken loose land within reach
   const zi=Math.max(0,zoneAt(PL.x,PL.z)),zz=zoneOpen(zi)?zi:D.topZone;for(let i=0;i<2;i++)for(let a=0;a<14;a++){const an=rand(TAU),r=rand(2.5,7),lx=PL.x+Math.cos(an)*r,lz=PL.z+Math.sin(an)*r;if(blocked(lx,lz,.8)||!walkable(lx,lz))continue;fly(x,y,z,{x:lx,y:.2,z:lz},{dur:rand(.8,1.2),arc:2,s:.9,done:()=>{const g=spawnGround(lx,lz,zz,{type:rollType(zz,2)});if(g){g.t=.95;g.c=Math.ceil(D.loot*.6)}}});break}
-  if(SANTA.hits===8){const v=Math.max(ZONES[D.topZone].avg*15*D.price,autoIncome()*8);earn(v);S.miracles=(S.miracles||0)+1;SFX.big();wave(PL.x,PL.z,40,'#8fd0ff',1.2);toast('Hanukkah miracle! +'+$$(v),'Eight nights. Eight hits. One very sorry sleigh.','gold');floatText('+'+$$(v),PL.x,3.6,PL.z,'legend',2.4);for(let i=0;i<70;i++)chunk(x+rand(-5,5),y+rand(-1,2),z+rand(-5,5),pick(['#ffc53d','#ffe28a','#4aa8ff','#fff']),{s:.3,v:4,flat:1,life:3,g:9,drag:.4})}
+  if(SANTA.hits===8){const v=Math.max(ZONES[D.topZone].avg*15*D.price,autoIncome()*8);earn(v);S.eights=(S.eights||0)+1;SFX.big();wave(PL.x,PL.z,40,'#8fd0ff',1.2);toast('Eight hits! +'+$$(v),'Eight snowballs. One very sorry sleigh.','gold');floatText('+'+$$(v),PL.x,3.6,PL.z,'legend',2.4);for(let i=0;i<70;i++)chunk(x+rand(-5,5),y+rand(-1,2),z+rand(-5,5),pick(['#ffc53d','#ffe28a','#fff']),{s:.3,v:4,flat:1,life:3,g:9,drag:.4})}
 }

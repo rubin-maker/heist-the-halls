@@ -14,7 +14,7 @@ To play from a file instead, download `index.html` and double-click it. The game
 | --- | --- | --- |
 | Move | WASD, arrow keys, or hold the mouse | Drag, or tap a spot |
 | Dive and grab | Space | Yoink button |
-| Throw a star at Santa | F, or click him | Star button, or tap him |
+| Throw a snowball at Santa | F, or click him | Snowball button, or tap him |
 | Upgrades | U | Upgrades button |
 | Abilities | 1 to 6 | Tap them |
 | Pause | P or Esc | Pause button |

@@ -38,7 +38,7 @@ const ICON={
   freeze:`<g stroke="#2aa3d0" stroke-width="3"><path d="M16 3v26M5 9.500l22 13M27 9.500l-22 13"/><path d="M12 5l4 4 4-4M12 27l4-4 4 4" fill="none"/></g>`,
   x2:`<circle cx="16" cy="16" r="13" fill="${G_}"/><path d="M7 12l6 8M13 12l-6 8M17 14c0-4 7-4 7 0 0 3-7 4-7 7h7.500" stroke="${W_}" stroke-width="2.800" fill="none"/>`,
   burst:`<path d="M16 2l3 7 7-3-3 7 7 3-7 3 3 7-7-3-3 7-3-7-7 3 3-7-7-3 7-3-3-7 7 3z" fill="${R_}"/><rect x="12" y="12" width="8" height="8" fill="${Y_}"/><path d="M16 12v8M12 16h8" stroke="${R_}"/>`,
-  dstar:`<path d="M16 3l11 19H5zM16 29L5 10h22z" stroke="#1c4fa8" stroke-width="4.6"/><path d="M16 3l11 19H5zM16 29L5 10h22z" stroke="#8fd0ff" stroke-width="1.8"/>`,
+  snowball:`<circle cx="18" cy="15" r="10" fill="#fff"/><path d="M12 19c2 3 7 4 11 1" stroke="#a9c4ee"/><path d="M14 10c1-1 2-1.500 4-1.500" stroke="#dbe8ff"/><path d="M3 22h5M2 27h9M8 17H5" stroke="#7fb2f0"/>`,
   star:`<path d="M16 3l4 9 9.500 1-7 6.500 2 9.500L16 24l-8.500 5 2-9.500-7-6.500 9.500-1z" fill="${Y_}"/>`,
   tornado:`<g stroke-width="3.600"><path d="M4 6h24" stroke="${P_}"/><path d="M7 11.500h19" stroke="#8b6fd8"/><path d="M11 17h13" stroke="${P_}"/><path d="M13 22h8" stroke="#8b6fd8"/><path d="M15 27h4" stroke="${P_}"/></g>`,
   clock:`<circle cx="16" cy="17" r="11" fill="${W_}"/><path d="M16 10v7l5 3"/><path d="M6 6l4-3M26 6l-4-3" stroke="${R_}" stroke-width="3"/>`,
@@ -72,7 +72,8 @@ function initUI(){
   $id('bPause').innerHTML=ic('pause');$id('bPause').onclick=()=>{audioOn();openPause()};$id('bSound').onclick=()=>{audioOn();toggleMute()};
   $id('bTree').onclick=$id('bShop').onclick=()=>{audioOn();SFX.ui();openTree()};$id('bShopIc').innerHTML=ic('gift');
   $id('bYoink').innerHTML=ic('dive')+'<span>Yoink</span>';$id('bYoink').onpointerdown=e=>{e.preventDefault();audioOn();yoink()};
-  $id('starIc').innerHTML=ic('dstar');$id('star').onpointerdown=e=>{e.preventDefault();audioOn();throwStar()};
+  $id('snowIc').innerHTML=ic('snowball');$id('snow').onpointerdown=e=>{e.preventDefault();audioOn();throwSnow()};
+  $id('inNext').onclick=()=>introStep(IV.n+1);$id('inSkip').onclick=endIntro;
   $id('prompt').onclick=()=>{audioOn();interact()};
   $id('shop').onclick=e=>{const b=e.target.closest('[data-u]');if(b){audioOn();buy(UP[b.dataset.u]);if(e.detail)document.activeElement?.blur()}};
   $id('tutSkip').onclick=()=>{S.tut=TUT.length;UI.dirty=true;SFX.ui()};
@@ -162,14 +163,14 @@ function openSettings(){const s=S.set;modal(`<h2>Settings</h2><div class="rows">
   if($id('sFs'))$id('sFs').onchange=e=>{const on=e.target.checked;if(DESK)DESK.setFull(on);else (on?document.documentElement.requestFullscreen():document.exitFullscreen()).catch(()=>{e.target.checked=!on})}}
 function openHelp(){modal(`<h2>How to play</h2><div class="help">
   <p><b>Steal.</b> Walk near presents to grab them. Stand at a door with a gold arrow to kick it in, then run inside and clean the place out.</p>
-  <p><b>Santa.</b> When he flies over, throw stars at him. Presents fall out. Eight hits is a miracle.</p>
+  <p><b>Santa.</b> When he flies over, throw snowballs at him. Presents fall out. Eight hits earns a bonus.</p>
   <p><b>Sell.</b> Carry your sack to the red and green circle at HQ. The bots on SwipeSleigh handle the rest.</p>
   <p><b>Upgrade.</b> Five branches: theft, automation, resale, abilities and operations. If listings can\u2019t keep up with your warehouse, buy listing speed.</p>
   <p><b>Win.</b> Save ${$$(goal())} for the ${deviceName()}. Every upgrade sets you back, so spend like you mean it.</p>
-  <table><tr><td>Move</td><td>${DESK?'WASD, arrows, or hold the mouse':'WASD, arrows, hold mouse, or drag on a phone'}</td></tr><tr><td>Yoink (dive grab)</td><td>Space, or the Yoink button</td></tr><tr><td>Throw a star</td><td>F, click Santa, or tap the button</td></tr><tr><td>Abilities</td><td>1 to 6, or tap them</td></tr><tr><td>Upgrade tree</td><td>U or Tab</td></tr><tr><td>Unlock a gate</td><td>E, or tap the sign</td></tr><tr><td>Zoom</td><td>Scroll or pinch</td></tr><tr><td>Pause, mute</td><td>P or Esc, M</td></tr>${DESK?'<tr><td>Full screen</td><td>F11</td></tr>':''}</table></div><div class="stack">${back()}</div>`)}
+  <table><tr><td>Move</td><td>${DESK?'WASD, arrows, or hold the mouse':'WASD, arrows, hold mouse, or drag on a phone'}</td></tr><tr><td>Yoink (dive grab)</td><td>Space, or the Yoink button</td></tr><tr><td>Throw a snowball</td><td>F, click Santa, or tap the button</td></tr><tr><td>Abilities</td><td>1 to 6, or tap them</td></tr><tr><td>Upgrade tree</td><td>U or Tab</td></tr><tr><td>Unlock a gate</td><td>E, or tap the sign</td></tr><tr><td>Zoom</td><td>Scroll or pinch</td></tr><tr><td>Pause, mute</td><td>P or Esc, M</td></tr>${DESK?'<tr><td>Full screen</td><td>F11</td></tr>':''}</table></div><div class="stack">${back()}</div>`)}
 function statTable(){const top=TYPES.map((t,i)=>[t.name,S.types[i],RARITY[t.rar].c]).filter(t=>t[1]>=1),mx=Math.max(1,...top.map(t=>Math.log10(t[1]+1)));
   return `<div class="kv"><div><b>${fmt(S.stolen)}</b><span>Presents stolen</span></div><div><b>${$$(S.life)}</b><span>Money earned</span></div><div><b>${time(S.won?S.winTime||S.t:S.t)}</b><span>${S.won?'Mission time':'Time on the job'}</span></div>
-  <div><b>${fmt(S.broken)}</b><span>Houses robbed</span></div><div><b>${S.trees}</b><span>Trees extracted</span></div><div><b>${S.golden}</b><span>Golden presents</span></div><div><b>${fmt(S.kids||0)}</b><span>Children crying</span></div><div><b>${S.starHits||0}</b><span>Stars stuck in Santa</span></div><div><b>${S.miracles||0}</b><span>Hanukkah miracles</span></div><div><b>${S.jackpots}</b><span>Jackpots</span></div><div><b>${$$(S.peak)}/s</b><span>Best income</span></div><div><b>${S.shots?Math.round(S.hits/S.shots*100)+'%':'\u2013'}</b><span>Snowball accuracy</span></div></div>
+  <div><b>${fmt(S.broken)}</b><span>Houses robbed</span></div><div><b>${S.trees}</b><span>Trees extracted</span></div><div><b>${S.golden}</b><span>Golden presents</span></div><div><b>${fmt(S.kids||0)}</b><span>Children crying</span></div><div><b>${S.santaHits||0}</b><span>Snowballs that hit Santa</span></div><div><b>${S.eights||0}</b><span>Eight-hit bonuses</span></div><div><b>${S.jackpots}</b><span>Jackpots</span></div><div><b>${$$(S.peak)}/s</b><span>Best income</span></div><div><b>${S.shots?Math.round(S.hits/S.shots*100)+'%':'\u2013'}</b><span>Snow Dome accuracy</span></div></div>
   ${S.bestItem?`<p class="sub">Finest thing you personally stole: <b>${S.bestItem}</b></p>`:''}<div class="bars">${top.map(t=>`<div><span>${t[0]}</span><i><u style="width:${(Math.log10(t[1]+1)/mx*100).toFixed(1)}%;background:${t[2]}"></u></i><b>${fmt(t[1])}</b></div>`).join('')}</div>`}
 function openStats(){modal(`<h2>Heist report</h2>${statTable()}<div class="stack">${back()}</div>`,'wide')}
 function openVictory(){MODE='pause';UI.win=1;const n=spirit();modal(`<div class="vic"><h2>Christmas is cancelled!</h2><p class="sub">Santa is fine. Santa is furious. You did it in ${time(S.winTime)}.</p></div>${statTable()}<div class="stack"><button class="btn gold big" data-do="prestige">Next Christmas (+${n} Holiday Spirit)</button><button class="btn alt" data-do="keep">Keep stealing in this one</button></div>`,'wide win');UI.onClose=()=>{MODE='play';UI.win=0};for(let i=0;i<160;i++)setTimeout(()=>chunk(PL.x+rand(-14,14),rand(10,16),PL.z+rand(-14,14),pick(XMAS),{s:.3,v:3,flat:1,life:4,g:5,drag:.6}),i*30)}
@@ -185,10 +186,10 @@ const DO={
   resume:closePause,settings:()=>openSettings(),stats:()=>openStats(),help:()=>openHelp(),close:()=>closeModal(),
   pauseMenu:()=>{MODE='play';UI.onClose=null;openPause()},keep:()=>closeModal(),keepP:()=>{UI.pre=null;UI.onClose=null;closeModal();if(MODE!=='title')MODE='play'},prestige:()=>{MODE='pause';UI.win=0;UI.pre=null;UI.onClose=()=>MODE='play';openPrestige()},
   launch:()=>{UI.onClose=null;closeModal();MODE='play';buyDome()},reset:()=>openReset(),resetYes:()=>{const k=S.set;store.del();S=freshSave();S.set=k;rateReset();UI.onClose=null;closeModal();rebuild();save();showTitle()},
-  exit:()=>{save();DESK&&DESK.quit()},quit:()=>{UI.onClose=null;closeModal();save();showTitle()},play:()=>startPlay(),
+  exit:()=>{save();DESK&&DESK.quit()},quit:()=>{UI.onClose=null;closeModal();save();showTitle()},play:()=>pressPlay(),intro:()=>startIntro(),
   perk:b=>{const p=PERMS.find(x=>x.id===b.dataset.p),l=P(p.id),c=p.c*(l+1),gain=UI.pre?UI.pre.gain:0;if(l>=p.max||S.stars+gain<c){SFX.no();return}
     S.stars-=c;S.perm[p.id]=l+1;SFX.buy();derive();openPrestige()},
   goNext:()=>nextChristmas(),
 };
-function nextChristmas(){const gain=UI.pre?UI.pre.gain:0;const keep={prestige:S.prestige+1,stars:Math.max(0,S.stars+gain),perm:S.perm,set:S.set,wins:S.wins,bestTime:S.bestTime,allStolen:S.allStolen,allMoney:S.allMoney,tut:99,shots:0,hits:0};
+function nextChristmas(){const gain=UI.pre?UI.pre.gain:0;const keep={prestige:S.prestige+1,stars:Math.max(0,S.stars+gain),perm:S.perm,set:S.set,wins:S.wins,bestTime:S.bestTime,allStolen:S.allStolen,allMoney:S.allMoney,tut:99,met:S.met,shots:0,hits:0};
   S={...freshSave(),...keep};rateReset();S.cash=[0,500,5000,50000][P('p_money')];if(P('p_elves'))S.up.elf=2;UI.pre=null;UI.onClose=null;closeModal();rebuild();save();MODE='play';banner('Christmas #'+(S.prestige+1),'Everything restocked. Nobody learned anything.');SFX.big()}
